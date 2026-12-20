@@ -89,11 +89,63 @@ def test_a_heading_as_source_means_the_section_below_it():
     assert reply.parts[0]["cites"][0]["ranges"] == [[b.start, b.end] for b in BLOCKS[d][h + 1:end]]
 
 
-def test_every_sentence_needs_a_source():
-    good = text("A check-up costs $85.", find("$85"))
-    reply, _, _ = ask(response(good, text(" Missed visits are always forgiven.")))
-    assert (reply.outcome, reply.reason) == ("refusal", "sentence_without_source")
-    assert ask(response(text("Yes. "), good))[0].outcome == "answer"
+GOOD = "A check-up costs $85."
+CLEANING = "A cleaning costs $120."
+SOURCES = {GOOD: "$85", CLEANING: "$120"}
+
+
+def cited(*pieces, cite=SOURCES):
+    """The answer as API blocks. A piece named in ``cite`` cites the sentence with that fragment, the others nothing."""
+    return response(*(text(p, find(cite[p])) if p in cite else text(p) for p in pieces))
+
+
+@pytest.mark.parametrize("pieces,shown", [
+    ((GOOD, " Missed visits are always forgiven."), GOOD),
+    (("Thanks for asking. ", GOOD), GOOD),
+    ((GOOD, " A cleaning takes about 45 minutes."), GOOD),
+    ((GOOD, "\n\nYou asked about a routine visit.\n\n", CLEANING), f"{GOOD}\n\n{CLEANING}"),
+    ((GOOD, "\nYou asked about a routine visit.\n", CLEANING), f"{GOOD}\n{CLEANING}"),
+    ((GOOD, "\n\nHope this helps!"), GOOD),
+    (("Prices:\n- ", GOOD, "\n- A whitening is cheap", "\n- ", CLEANING), f"Prices:\n- {GOOD}\n- {CLEANING}"),
+    (("Prices:\n- ", GOOD, "\n- A whitening is cheap"), f"Prices:\n- {GOOD}"),
+    (("Prices:\n- ", GOOD, "\n- Whitening is cheap. It is quick.", "\n- ", CLEANING),
+     f"Prices:\n- {GOOD}\n- {CLEANING}"),
+    (("No. You will not pay more. ", GOOD), f"No. {GOOD}"),
+    ((GOOD, " That is cheap. Book online.", " ", CLEANING), f"{GOOD} {CLEANING}"),
+    (("Also:\n- A whitening is cheap\n- It is quick.\n\n", GOOD), GOOD),
+])
+def test_a_sentence_without_a_source_is_left_out(pieces, shown):
+    reply, _, _ = ask(cited(*pieces))
+    assert (reply.outcome, reply.text, reply.reason) == ("answer", shown, "removed_sentence_without_source")
+    assert all(p["text"] for p in reply.parts)
+    assert [p["text"] for p in reply.parts if p["cites"]] == [p for p in pieces if p in SOURCES]
+
+
+def test_a_source_cited_only_in_a_sentence_that_is_left_out_is_not_listed():
+    """A citation on the full stop alone gives no sentence a source."""
+    blocks = text("Implants are covered too"), text(".", find("90 days")), text(f" {GOOD}", find("$85"))
+    reply, _, _ = ask(response(*blocks))
+    assert (reply.outcome, reply.text) == ("answer", GOOD)
+    assert [(s["n"], s["slug"]) for s in reply.sources] == [(1, "check-ups-and-cleaning")]
+    assert [c["n"] for p in reply.parts for c in p["cites"]] == [1]
+
+
+def test_an_answer_with_a_source_for_every_sentence_is_shown_as_written():
+    reply, _, _ = ask(cited("Yes. ", GOOD))
+    assert (reply.outcome, reply.text, reply.reason) == ("answer", f"Yes. {GOOD}", "")
+
+
+@pytest.mark.parametrize("pieces,cite,reason", [
+    (("Before your first check-up here, please keep these important practical points in mind:\n- ", GOOD), SOURCES,
+     "sentence_without_source"),
+    (("No.", " Missed visits are always forgiven."), {"No.": "$85"}, "sentence_without_source"),
+    ((GOOD, " Missed visits cost $40."), SOURCES, "number_not_in_articles"),
+])
+def test_an_answer_is_refused_when_leaving_a_sentence_out_is_not_enough(pieces, cite, reason):
+    """A list can mean the opposite without its first line, a bare "No." answers nothing, and a number that no page
+    has means the model made something up, even in a sentence that would be left out."""
+    reply, _, _ = ask(cited(*pieces, cite=cite))
+    assert (reply.outcome, reply.reason, reply.text) == ("refusal", reason, NOT_COVERED)
 
 
 def test_only_the_cited_articles_make_a_number_known():

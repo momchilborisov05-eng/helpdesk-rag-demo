@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass, field
 
 import anthropic
 
 from .articles import Article, split_sentences
-from .evidence import NOT_COVERED, problem_with, says_not_covered
+from .evidence import NOT_COVERED, lines, problem_with, says_not_covered
 from .limits import Budget, call_cost, worst_case_cost
 from .retrieval import Hit
 
@@ -138,6 +139,46 @@ def _sentences_at(doc: list[_Block], start: int, end: int) -> list[_Block]:
     return found
 
 
+def _leave_out(parts: list[dict], spans: list[tuple[int, int]]) -> list[dict]:
+    """``parts`` without the sentences at ``spans`` (places in the joined text) and the space next to them. A line
+    that loses all its sentences goes with its list marker and its line break."""
+    text = "".join(p["text"] for p in parts)
+    drop = [False] * len(text)
+
+    def cut(start: int, end: int) -> None:
+        drop[max(start, 0):end] = [True] * (end - max(start, 0))
+
+    gone = set(spans)
+    for start, line in lines(text).items():
+        end = text.find("\n", start)
+        end = len(text) if end < 0 else end
+        if all(r in gone for r in line):
+            if end < len(text):
+                cut(start, end + 1)
+            else:
+                cut(start - 1, end)
+            continue
+        for s, e in (r for r in line if r in gone):
+            after = end - len(text[e:end].lstrip(" \t"))  # the space after the sentence goes with it,
+            if after < end:
+                cut(s, after)
+            else:  # or the space before it, at the end of the line
+                cut(start + len(text[start:s].rstrip(" \t")), end)
+    kept = [i for i in range(len(text)) if not drop[i]]
+    shown = "".join(text[i] for i in kept)
+    for m in re.finditer(r"^\s+|(?<=\n\n)\n+|\s+$", shown):
+        for j in range(m.start(), m.end()):
+            drop[kept[j]] = True
+
+    out, pos = [], 0
+    for p in parts:
+        rest = "".join(c for i, c in enumerate(p["text"], pos) if not drop[i])
+        pos += len(p["text"])
+        if rest:
+            out.append({**p, "text": rest})
+    return out
+
+
 def check_response(response, question: str, hits: list[Hit], blocks: list[list[_Block]],
                    history: list[Turn] | None = None) -> Reply:
     """Turns the API response into what is shown, keeping only claims that can be traced to an article sentence."""
@@ -174,13 +215,20 @@ def check_response(response, question: str, hits: list[Hit], blocks: list[list[_
         pos += len(p["text"])
     sources = [_plain(f"{hits[d].article.title}\n{hits[d].article.body}") for d in numbers]
     earlier = [t for turn in history or [] for t in (turn.question, turn.answer)]
-    if problem := problem_with(text, cited, sources, _plain(question), earlier):
+    problem, left_out = problem_with(text, cited, sources, _plain(question), earlier)
+    if problem:
         return refusal(problem)
+    if left_out:  # a source cited only in a sentence that was left out is no longer listed
+        parts = _leave_out(parts, left_out)
+        still = {n: i for i, n in enumerate(dict.fromkeys(c["n"] for p in parts for c in p["cites"]), 1)}
+        parts = [{**p, "cites": [{**c, "n": still[c["n"]]} for c in p["cites"]]} for p in parts]
+        numbers = {d: still[n] for d, n in numbers.items() if n in still}
 
     parts[0]["text"] = parts[0]["text"].lstrip()
     parts[-1]["text"] = parts[-1]["text"].rstrip()
     sources = [{"n": n, "slug": hits[d].article.slug, "title": hits[d].article.title} for d, n in numbers.items()]
-    return Reply("partial" if missing else "answer", parts, sources)
+    return Reply("partial" if missing else "answer", parts, sources,
+                 reason="removed_sentence_without_source" if left_out else "")
 
 
 class Answerer:

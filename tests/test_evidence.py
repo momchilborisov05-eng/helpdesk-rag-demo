@@ -6,9 +6,21 @@ from helpdesk.evidence import NOT_COVERED, numbers, problem_with, sentences
 ARTICLE = "You can cancel for free up to 48 hours ahead. A crown costs $1,150. A check-up costs $85."
 
 
+def verdict(text, *cited, question="How much is a crown?", earlier=()):
+    """``cited`` are pieces of ``text`` that carry a citation. Returns the problem and the sentences to leave out."""
+    spans = [(text.index(c), text.index(c) + len(c)) for c in cited]
+    problem, left_out = problem_with(text, spans, [ARTICLE], question, earlier)
+    return problem, [text[s:e] for s, e in left_out]
+
+
 def check(text, *cited, question="How much is a crown?", earlier=()):
-    """``cited`` are pieces of ``text`` that carry a citation."""
-    return problem_with(text, [(text.index(c), text.index(c) + len(c)) for c in cited], [ARTICLE], question, earlier)
+    return verdict(text, *cited, question=question, earlier=earlier)[0]
+
+
+def left_out(text, *cited, question="How much is a crown?"):
+    problem, sentences = verdict(text, *cited, question=question)
+    assert problem == ""
+    return sentences
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -33,24 +45,51 @@ def test_sentences_are_the_lines_and_list_items_of_the_answer():
         "You need two things:", "Your insurance card.", "A photo", "Bring both.", "Then wait."]
 
 
-def test_a_sentence_without_a_source_is_found_even_when_another_one_has_a_source():
+def test_a_sentence_without_a_source_is_left_out_even_when_another_one_has_a_source():
     good = "A crown costs $1,150."
-    assert check(good, good) == ""
-    assert check(f"{good} Implants are covered too.", good) == "sentence_without_source"
-    assert check(f"It is free. {good}", good) == "sentence_without_source"
-    assert check(f"{good}\n- Implants are included", good) == "sentence_without_source"
+    assert left_out(good, good) == []
+    assert left_out(f"{good} Implants are covered too.", good) == ["Implants are covered too."]
+    assert left_out(f"It is free. {good}", good) == ["It is free."]
+    assert left_out(f"{good}\n- Implants are included", good) == ["Implants are included"]
+    assert left_out(f"{good} It takes 48 hours.", good) == ["It takes 48 hours."]
+
+
+def test_a_line_that_introduces_a_list_goes_with_its_list():
+    good = "A crown costs $1,150."
+    text = f"Also:\n- Implants are covered too.\n- It is free.\n\n{good}"
+    assert left_out(text, good) == ["Also:", "Implants are covered too.", "It is free."]
+    assert left_out(f"Prices:\n- {good}\n- Implants are covered too.", good) == ["Implants are covered too."]
+    assert left_out(f"Prices:\n\nImplants are covered too.\n\n{good}", good) == ["Implants are covered too."]
+
+
+def test_the_answer_is_refused_when_a_line_that_introduces_a_list_has_no_source():
+    """Without that line the list can mean the opposite, so leaving it out is not enough."""
+    good = "A crown costs $1,150."
+    intro = "Before your first visit at our studio, please keep these important practical points in mind:"
+    assert check(f"{intro}\n- {good}", good) == "sentence_without_source"
+
+
+@pytest.mark.parametrize("text,cited", [("Yes. Implants are covered too.", "Yes."),
+                                        ("Implants are covered too.\n- ", "- ")])
+def test_the_answer_is_refused_when_nothing_with_a_source_and_words_of_its_own_is_left(text, cited):
+    assert check(text, cited) == "sentence_without_source"
+
+
+def test_a_number_that_no_article_has_refuses_the_answer_even_in_a_sentence_without_a_source():
+    good = "A crown costs $1,150."
+    assert check(f"{good} Implants cost $900.", good) == "number_not_in_articles"
 
 
 @pytest.mark.parametrize("opening", ["Yes.", "No, you can't.", "It depends on the tooth.", "Yes, a crown is expensive.",
                                      "These rules apply:"])
 def test_a_bare_yes_or_no_or_a_lead_in_needs_no_source(opening):
     good = "A crown costs $1,150."
-    assert check(f"{opening} {good}", good, question="Is a crown expensive?") == ""
+    assert left_out(f"{opening} {good}", good, question="Is a crown expensive?") == []
 
 
 def test_punctuation_alone_does_not_give_a_sentence_a_source():
     text = "Implants are covered too. A crown costs $1,150."
-    assert check(text, ". A crown costs $1,150.") == "sentence_without_source"
+    assert left_out(text, ". A crown costs $1,150.") == ["Implants are covered too."]
 
 
 @pytest.mark.parametrize("text", ["You can cancel up to 24 hours ahead.",
@@ -72,9 +111,9 @@ def test_a_number_from_the_customer_is_accepted_only_next_to_the_rule_or_in_a_de
 
 def test_the_missing_part_may_be_named_without_a_source():
     good = "A check-up costs $85."
-    assert check(f"{good}\n{NOT_COVERED} Home visits are not mentioned.", good) == ""
-    assert check(f"{good}\n{NOT_COVERED} Home visits are not mentioned. We open on Sundays.", good) \
-        == "sentence_without_source"
+    assert left_out(f"{good}\n{NOT_COVERED} Home visits are not mentioned.", good) == []
+    assert left_out(f"{good}\n{NOT_COVERED} Home visits are not mentioned. We open on Sundays.", good) \
+        == ["We open on Sundays."]
     assert check(f"{good}\n{NOT_COVERED} Home visits cost $70.", good) == "number_not_in_articles"
 
 

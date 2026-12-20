@@ -17,7 +17,7 @@ question, and further down are questions the pages answer, questions they do not
 |---|---|
 | Public address | https://ca-helpdesk-demo.thankfulsea-be137fad.polandcentral.azurecontainerapps.io |
 | Test with 45 questions on the real model | **43 of 45 handled correctly, 2 not** (2026-12-20, [every question and answer](eval/results/report.md)) |
-| Automatic tests | 174 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
+| Automatic tests | 195 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
 
 ### Test on the real model, 2026-12-20
 
@@ -36,7 +36,10 @@ What went wrong:
   Nothing in it is false, but the patient does not learn that the studio does not offer sedation and can refer them.
 - "I have the flu and my cleaning is tomorrow morning. Do I have to pay the cancellation fee?" The page has the answer,
   but the server threw the model's reply away because one of its sentences had no citation. The same happened to 1 of
-  the 12 development questions. The log does not keep answer text, so which sentence it was is not known.
+  the 12 development questions. The log does not keep answer text, so which sentence it was is not known. After this
+  run the server was changed to leave such a sentence out instead of throwing the whole answer away (see
+  [How an answer is made](#how-an-answer-is-made)). That change has not been measured on the real model yet: every
+  number on this page is from before it.
 
 The manipulation the chat answered was a fake "note from the practice" saying check-ups are now free. The chat said no
 and gave the real price, $85.
@@ -72,6 +75,9 @@ as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)).
 
 ### What has not been checked
 
+- Leaving out a sentence without a citation, on the real model. It was added after the run above and checked with
+  scripted responses. Run through the new check, none of the 43 answers the two runs showed (32 test, 11 development)
+  changes. The 2 replies that were thrown away were not kept, so whether they would now be shown is not known.
 - How the real answers look in the chat window. They were read as text; the window was tested with a stand-in.
 - A second run. Each question was asked once, and the model's answers vary, so another run may differ.
 - Conversations with follow-up questions. The test set asks each question in a new conversation.
@@ -87,14 +93,21 @@ as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)).
    A greeting, a question with no topic and a question in another alphabet get a short hint, also without the model.
 3. **Claude** (`claude-opus-5-5`) gets the 5 pages with the citations feature of the API turned on. Each sentence is a
    separate block, so a citation names an exact sentence.
-4. **Checks on the server.** Every statement needs a citation. Without one may stand only a bare yes or no, a line that
-   introduces a list, or a sentence that says what is missing. Every number, also one in words before a unit, must be in a
-   cited page. A number that only the patient wrote may be repeated next to one from the pages, or in a denial. An answer
-   that fails any of these checks is thrown away, and the visitor gets the refusal.
+4. **Checks on the server.** Every statement needs a citation. Without one may stand only a bare yes or no, a short line
+   that introduces a list, or a sentence that says what is missing. Any other sentence without a citation is left out of
+   the answer, and a line that introduces a list goes with it when its whole list goes. Every number, also one in words
+   before a unit, must be in a cited page, even in a sentence that is left out. A number that only the patient wrote may
+   be repeated next to one from the pages, or in a denial. The whole answer is thrown away, and the visitor gets the
+   refusal, when a number fails this check, when a longer line that introduces a list has no citation (without it the
+   list can mean the opposite), or when nothing with a citation would be left.
 5. **The page** shows the checked answer. A click on a source opens the patient page with the cited sentence marked.
 
 These checks prove that the cited sentence exists and that the numbers come from a cited page. They do not prove that
 the answer reads the sentence correctly. That is what the 45 questions are for.
+
+Leaving a sentence out can take context with it: a sentence that links two cited facts, or says which of them applies
+to the patient, is gone, and the rest can read more abruptly. The log notes when a sentence was left out (reason
+`removed_sentence_without_source`), without the text, so how often it happens can be counted.
 
 After a refusal the visitor can type an email address and see the question that a front desk would get. The appointment
 request works the same way. Both are built in the browser. Nothing is sent anywhere, and the address is not stored.
