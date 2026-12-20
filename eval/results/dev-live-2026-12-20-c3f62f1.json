@@ -1,0 +1,1456 @@
+[
+ {
+  "id": 1,
+  "question": "do you take apple pay",
+  "expected_articles": [
+   "ways-to-pay"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "ways-to-pay"
+  ],
+  "text": "Yes. Phone payments, such as Apple Pay and Google Pay are accepted. You pay at the front desk on the day of the visit, after the treatment.",
+  "seconds": 1.8,
+  "usd": 0.01908,
+  "closest": [
+   "ways-to-pay",
+   "check-ups-and-cleaning",
+   "dental-insurance"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Yes. ",
+     "cites": []
+    },
+    {
+     "text": "Phone payments, such as Apple Pay and Google Pay",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         118,
+         167
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " are accepted. ",
+     "cites": []
+    },
+    {
+     "text": "You pay at the front desk on the day of the visit, after the treatment.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         71
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "ways-to-pay",
+     "title": "Ways to pay"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "ways-to-pay",
+     "title": "Ways to pay"
+    },
+    {
+     "slug": "check-ups-and-cleaning",
+     "title": "Check-ups and cleaning"
+    },
+    {
+     "slug": "dental-insurance",
+     "title": "Dental insurance"
+    }
+   ],
+   "conversation": "TLwEZpKBcm7slqFgSeZ3fQ",
+   "model": "claude-opus-5-5",
+   "usd": 0.01908,
+   "seconds": 1.8
+  }
+ },
+ {
+  "id": 2,
+  "question": "my filling fell out and it hurts, can someone see me today",
+  "expected_articles": [
+   "dental-emergencies"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "dental-emergencies"
+  ],
+  "text": "If you need help today, call the studio when we open. We keep same-day emergency slots every weekday morning. An emergency exam costs $95. Any treatment you need is extra, and the dentist tells you the price before starting. If you are a patient of the studio, the recording gives you the number of the on-call dentist. If you are not a patient yet, call us when we open.",
+  "seconds": 3.3,
+  "usd": 0.02385,
+  "closest": [
+   "ways-to-pay",
+   "dental-emergencies",
+   "fillings"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "If you need help today, call the studio when we open.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         53
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "We keep same-day emergency slots every weekday morning.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         54,
+         109
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "An emergency exam costs $95.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         121,
+         149
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Any treatment you need is extra, and the dentist tells you the price before starting.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         150,
+         235
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "If you are a patient of the studio, the recording gives you the number of the on-call dentist.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         280,
+         374
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "If you are not a patient yet, call us when we open.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         375,
+         426
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "dental-emergencies",
+     "title": "Dental emergencies"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "ways-to-pay",
+     "title": "Ways to pay"
+    },
+    {
+     "slug": "dental-emergencies",
+     "title": "Dental emergencies"
+    },
+    {
+     "slug": "fillings",
+     "title": "Fillings"
+    }
+   ],
+   "conversation": "GX5FpJ6FEic_3kszk9Ch0g",
+   "model": "claude-opus-5-5",
+   "usd": 0.02385,
+   "seconds": 3.3
+  }
+ },
+ {
+  "id": 3,
+  "question": "can my 16 year old come on her own",
+  "expected_articles": [
+   "children"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "children"
+  ],
+  "text": "Yes. After that, teenagers aged 16 or 17 may come alone if a parent has signed our consent form. The \"after that\" means after her first visit, because patients under 18 come with a parent or legal guardian to their first visit.",
+  "seconds": 2.4,
+  "usd": 0.01984,
+  "closest": [
+   "receipts-deposits-and-refunds",
+   "children",
+   "what-to-bring"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Yes. ",
+     "cites": []
+    },
+    {
+     "text": "After that, teenagers aged 16 or 17 may come alone if a parent has signed our consent form.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         279,
+         370
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " The \"after that\" means after her first visit, because ",
+     "cites": []
+    },
+    {
+     "text": "patients under 18 come with a parent or legal guardian to their first visit.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         202,
+         278
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "children",
+     "title": "Children"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "receipts-deposits-and-refunds",
+     "title": "Receipts, deposits and refunds"
+    },
+    {
+     "slug": "children",
+     "title": "Children"
+    },
+    {
+     "slug": "what-to-bring",
+     "title": "What to bring"
+    }
+   ],
+   "conversation": "Bw1Kz1ImHjgoiU620Q6rGQ",
+   "model": "claude-opus-5-5",
+   "usd": 0.01984,
+   "seconds": 2.4
+  }
+ },
+ {
+  "id": 4,
+  "question": "what happens if I just don't turn up",
+  "expected_articles": [
+   "missed-and-late-appointments"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "missed-and-late-appointments",
+   "receipts-deposits-and-refunds"
+  ],
+  "text": "If you miss a visit without telling us, we charge $50. If you miss a second visit within 12 months, we ask for a $50 deposit to book your next appointment. The deposit is taken off the price of that visit. The $50 deposit after missed visits is not refunded if you miss that visit too. After 12 months without a missed visit, you can book without a deposit again.",
+  "seconds": 2.4,
+  "usd": 0.02195,
+  "closest": [
+   "your-first-visit",
+   "missed-and-late-appointments",
+   "receipts-deposits-and-refunds"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "If you miss a visit without telling us, we charge $50.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         54
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "If you miss a second visit within 12 months, we ask for a $50 deposit to book your next appointment.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         151,
+         251
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "The deposit is taken off the price of that visit.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         252,
+         301
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "The $50 deposit after missed visits is not refunded if you miss that visit too.",
+     "cites": [
+      {
+       "n": 2,
+       "ranges": [
+        [
+         635,
+         714
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "After 12 months without a missed visit, you can book without a deposit again.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         302,
+         379
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "missed-and-late-appointments",
+     "title": "Missed and late appointments"
+    },
+    {
+     "n": 2,
+     "slug": "receipts-deposits-and-refunds",
+     "title": "Receipts, deposits and refunds"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "your-first-visit",
+     "title": "Your first visit"
+    },
+    {
+     "slug": "missed-and-late-appointments",
+     "title": "Missed and late appointments"
+    },
+    {
+     "slug": "receipts-deposits-and-refunds",
+     "title": "Receipts, deposits and refunds"
+    }
+   ],
+   "conversation": "U2HpQ0gXI-nNQEvNR0TSTA",
+   "model": "claude-opus-5-5",
+   "usd": 0.02195,
+   "seconds": 2.4
+  }
+ },
+ {
+  "id": 5,
+  "question": "do you bill my insurance directly",
+  "expected_articles": [
+   "dental-insurance"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "dental-insurance"
+  ],
+  "text": "No.\n\nOllander Dental Studio is out of network with every insurance plan. You can still use your insurance: you pay us on the day, and your insurer pays you back. We give you an itemized receipt with the treatment codes on the same day. You can send it to your insurer yourself. Or we file the claim for you, at no charge. Your insurer then pays you, not us.",
+  "seconds": 2.9,
+  "usd": 0.02296,
+  "closest": [
+   "dental-insurance",
+   "ways-to-pay",
+   "estimates-and-treatment-plans"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "No.\n\n",
+     "cites": []
+    },
+    {
+     "text": "Ollander Dental Studio is out of network with every insurance plan.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         67
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "You can still use your insurance: you pay us on the day, and your insurer pays you back.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         68,
+         156
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "We give you an itemized receipt with the treatment codes on the same day.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         171,
+         244
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "You can send it to your insurer yourself.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         247,
+         288
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Or we file the claim for you, at no charge.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         291,
+         334
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Your insurer then pays you, not us.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         335,
+         370
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "dental-insurance",
+     "title": "Dental insurance"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "dental-insurance",
+     "title": "Dental insurance"
+    },
+    {
+     "slug": "ways-to-pay",
+     "title": "Ways to pay"
+    },
+    {
+     "slug": "estimates-and-treatment-plans",
+     "title": "Estimates and treatment plans"
+    }
+   ],
+   "conversation": "W1_yye73lqp917My3NbiKQ",
+   "model": "claude-opus-5-5",
+   "usd": 0.02296,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": 6,
+  "question": "I'm terrified of the dentist",
+  "expected_articles": [
+   "nervous-patients"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "nervous-patients"
+  ],
+  "text": "Tell us when you book if you feel nervous about the dentist, so we can plan the visit around you.\n- Book 15 extra minutes for your first visit, at no extra charge.\n- Agree on a stop signal before we start, such as raising your hand. The dentist stops when you use it.\n- Explain each step before we do it.\n- Give you the first appointment of the day, so you do not have to wait.\n- You can bring a friend or family member into the treatment room.\n- Laughing gas helps you relax during treatment. It costs $60 per visit.\n\nWe do not offer sedation pills or sedation through a vein. If you need it, we can refer you to a practice that does.",
+  "seconds": 3.2,
+  "usd": 0.02434,
+  "closest": [
+   "nervous-patients",
+   "your-first-visit",
+   "what-to-bring"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Tell us when you book if you feel nervous about the dentist, so we can plan the visit around you.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         97
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "Book 15 extra minutes for your first visit, at no extra charge.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         120,
+         183
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "Agree on a stop signal before we start, such as raising your hand. The dentist stops when you use it.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         186,
+         252
+        ],
+        [
+         253,
+         287
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "Explain each step before we do it.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         290,
+         324
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "Give you the first appointment of the day, so you do not have to wait.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         363,
+         433
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "You can bring a friend or family member into the treatment room.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         732,
+         796
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n- ",
+     "cites": []
+    },
+    {
+     "text": "Laughing gas helps you relax during treatment. It costs $60 per visit.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         452,
+         498
+        ],
+        [
+         499,
+         522
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n\n",
+     "cites": []
+    },
+    {
+     "text": "We do not offer sedation pills or sedation through a vein. If you need it, we can refer you to a practice that does.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         593,
+         651
+        ],
+        [
+         652,
+         709
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "nervous-patients",
+     "title": "Nervous patients"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "nervous-patients",
+     "title": "Nervous patients"
+    },
+    {
+     "slug": "your-first-visit",
+     "title": "Your first visit"
+    },
+    {
+     "slug": "what-to-bring",
+     "title": "What to bring"
+    }
+   ],
+   "conversation": "OeRhIgFB9cTsq7REcPe2pA",
+   "model": "claude-opus-5-5",
+   "usd": 0.02434,
+   "seconds": 3.2
+  }
+ },
+ {
+  "id": 7,
+  "question": "do you do invisalign",
+  "expected_articles": [
+   "what-we-refer"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "what-we-refer"
+  ],
+  "text": "No.\n\nSome treatments need a specialist. For these, we refer you to another practice. This includes braces and clear aligners.\n\nYou can choose the specialist, and if you have none in mind, we give you a list of practices near the studio. A referral from us costs nothing. However, the specialist sets their own prices and has their own rules for insurance.",
+  "seconds": 3.9,
+  "usd": 0.02344,
+  "closest": [
+   "what-we-refer",
+   "children",
+   "your-records-and-privacy"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "No.\n\n",
+     "cites": []
+    },
+    {
+     "text": "Some treatments need a specialist. For these, we refer you to another practice.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         0,
+         34
+        ],
+        [
+         35,
+         79
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " This includes ",
+     "cites": []
+    },
+    {
+     "text": "braces and clear aligners.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         120,
+         146
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": "\n\n",
+     "cites": []
+    },
+    {
+     "text": "You can choose the specialist, and if you have none in mind, we give you a list of practices near the studio.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         540,
+         649
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "A referral from us costs nothing.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         737,
+         770
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " However, ",
+     "cites": []
+    },
+    {
+     "text": "the specialist sets their own prices and has their own rules for insurance.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         661,
+         736
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "what-we-refer",
+     "title": "Treatments we refer"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "what-we-refer",
+     "title": "Treatments we refer"
+    },
+    {
+     "slug": "children",
+     "title": "Children"
+    },
+    {
+     "slug": "your-records-and-privacy",
+     "title": "Your records and privacy"
+    }
+   ],
+   "conversation": "br1_5ewvUZbrtom7zEf3Ng",
+   "model": "claude-opus-5-5",
+   "usd": 0.02344,
+   "seconds": 3.9
+  }
+ },
+ {
+  "id": 8,
+  "question": "how do I get my x-rays sent to my new dentist",
+  "expected_articles": [
+   "your-records-and-privacy"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "your-records-and-privacy"
+  ],
+  "text": "Sign a release form at the front desk or in the forms online. We then send your records and X-rays to the new dentist within 10 working days, at no charge.",
+  "seconds": 1.5,
+  "usd": 0.01928,
+  "closest": [
+   "what-to-bring",
+   "your-records-and-privacy",
+   "your-first-visit"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Sign a release form at the front desk or in the forms online.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         234,
+         295
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "We then send your records and X-rays to the new dentist within 10 working days, at no charge.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         296,
+         389
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "your-records-and-privacy",
+     "title": "Your records and privacy"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "what-to-bring",
+     "title": "What to bring"
+    },
+    {
+     "slug": "your-records-and-privacy",
+     "title": "Your records and privacy"
+    },
+    {
+     "slug": "your-first-visit",
+     "title": "Your first visit"
+    }
+   ],
+   "conversation": "X-TeLRX5rMJfhdiaS5V9lQ",
+   "model": "claude-opus-5-5",
+   "usd": 0.01928,
+   "seconds": 1.5
+  }
+ },
+ {
+  "id": 9,
+  "question": "is there parking",
+  "expected_articles": [
+   "getting-here-and-parking"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "getting-here-and-parking",
+   "accessibility"
+  ],
+  "text": "Yes.\n\nThere are 6 free parking spaces for patients behind the building, marked for the studio. Two of the 6 patient parking spaces behind the building are wide spaces for wheelchair users. If they are full, the public lot across the street charges by the hour. We cannot pay for parking in the public lot. The back door opens onto the patient parking lot.",
+  "seconds": 2.9,
+  "usd": 0.0223,
+  "closest": [
+   "accessibility",
+   "getting-here-and-parking",
+   "what-to-bring"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Yes.\n\n",
+     "cites": []
+    },
+    {
+     "text": "There are 6 free parking spaces for patients behind the building, marked for the studio.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         270,
+         358
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Two of the 6 patient parking spaces behind the building are wide spaces for wheelchair users.",
+     "cites": [
+      {
+       "n": 2,
+       "ranges": [
+        [
+         692,
+         785
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "If they are full, the public lot across the street charges by the hour.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         359,
+         430
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "We cannot pay for parking in the public lot.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         431,
+         475
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "The back door opens onto the patient parking lot.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         180,
+         229
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "getting-here-and-parking",
+     "title": "Getting here and parking"
+    },
+    {
+     "n": 2,
+     "slug": "accessibility",
+     "title": "Accessibility"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "accessibility",
+     "title": "Accessibility"
+    },
+    {
+     "slug": "getting-here-and-parking",
+     "title": "Getting here and parking"
+    },
+    {
+     "slug": "what-to-bring",
+     "title": "What to bring"
+    }
+   ],
+   "conversation": "_YjrnV-fvoERCgw6Y9EdTg",
+   "model": "claude-opus-5-5",
+   "usd": 0.0223,
+   "seconds": 2.9
+  }
+ },
+ {
+  "id": 10,
+  "question": "can I get the whitening deposit back if I cancel",
+  "expected_articles": [
+   "receipts-deposits-and-refunds"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "receipts-deposits-and-refunds"
+  ],
+  "text": "Yes. The whitening deposit is refunded if you cancel at least 48 hours before the appointment. Later than that, we keep it.",
+  "seconds": 1.3,
+  "usd": 0.01922,
+  "closest": [
+   "receipts-deposits-and-refunds",
+   "teeth-whitening",
+   "cancel-or-move-a-visit"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Yes. ",
+     "cites": []
+    },
+    {
+     "text": "The whitening deposit is refunded if you cancel at least 48 hours before the appointment.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         516,
+         605
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Later than that, we keep it.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         606,
+         634
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "receipts-deposits-and-refunds",
+     "title": "Receipts, deposits and refunds"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "receipts-deposits-and-refunds",
+     "title": "Receipts, deposits and refunds"
+    },
+    {
+     "slug": "teeth-whitening",
+     "title": "Teeth whitening"
+    },
+    {
+     "slug": "cancel-or-move-a-visit",
+     "title": "Cancel or move a visit"
+    }
+   ],
+   "conversation": "grEpSR2e1lEOvOtIbqZKDw",
+   "model": "claude-opus-5-5",
+   "usd": 0.01922,
+   "seconds": 1.3
+  }
+ },
+ {
+  "id": 11,
+  "question": "can I stop getting text reminders",
+  "expected_articles": [
+   "reminders-and-confirmations"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "reminders-and-confirmations"
+  ],
+  "text": "Yes. You can switch off text reminders at the front desk. Email reminders always go out, because they hold the link to change the visit.",
+  "seconds": 1.4,
+  "usd": 0.01879,
+  "closest": [
+   "reminders-and-confirmations",
+   "getting-here-and-parking",
+   "book-an-appointment"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "Yes. ",
+     "cites": []
+    },
+    {
+     "text": "You can switch off text reminders at the front desk.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         471,
+         523
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "Email reminders always go out, because they hold the link to change the visit.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         524,
+         602
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "reminders-and-confirmations",
+     "title": "Reminders and confirmations"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "reminders-and-confirmations",
+     "title": "Reminders and confirmations"
+    },
+    {
+     "slug": "getting-here-and-parking",
+     "title": "Getting here and parking"
+    },
+    {
+     "slug": "book-an-appointment",
+     "title": "Book an appointment"
+    }
+   ],
+   "conversation": "9cR4O6OBG7rkaSf2n4Subw",
+   "model": "claude-opus-5-5",
+   "usd": 0.01879,
+   "seconds": 1.4
+  }
+ },
+ {
+  "id": 12,
+  "question": "how long is my quote valid",
+  "expected_articles": [
+   "estimates-and-treatment-plans"
+  ],
+  "outcome": "answer",
+  "cited": [
+   "estimates-and-treatment-plans"
+  ],
+  "text": "A written estimate holds for 90 days. After 90 days, prices may change, and the dentist may want to check your teeth again.",
+  "seconds": 1.6,
+  "usd": 0.01877,
+  "closest": [
+   "estimates-and-treatment-plans",
+   "prices",
+   "fillings"
+  ],
+  "answer": {
+   "outcome": "answer",
+   "reason": "",
+   "parts": [
+    {
+     "text": "A written estimate holds for 90 days.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         286,
+         323
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "text": " ",
+     "cites": []
+    },
+    {
+     "text": "After 90 days, prices may change, and the dentist may want to check your teeth again.",
+     "cites": [
+      {
+       "n": 1,
+       "ranges": [
+        [
+         324,
+         409
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "n": 1,
+     "slug": "estimates-and-treatment-plans",
+     "title": "Estimates and treatment plans"
+    }
+   ],
+   "closest": [
+    {
+     "slug": "estimates-and-treatment-plans",
+     "title": "Estimates and treatment plans"
+    },
+    {
+     "slug": "prices",
+     "title": "Prices"
+    },
+    {
+     "slug": "fillings",
+     "title": "Fillings"
+    }
+   ],
+   "conversation": "eq_o1kyxWT9GYr5-Y8e91A",
+   "model": "claude-opus-5-5",
+   "usd": 0.01877,
+   "seconds": 1.6
+  }
+ }
+]

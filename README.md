@@ -57,7 +57,9 @@ The expected facts were written before the run. A script compared them with the 
 that built this demo) read every answer and agreed with all 45 automatic verdicts. No person has checked them yet.
 
 The 12 development questions, run the same day: 11 correct, 1 refused although the page has the answer (the same cause
-as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)).
+as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)). Asked again after the change to the server checks:
+12 correct, $0.25 ([details](eval/results/dev-live-2026-12-20-c3f62f1.md)). In that run no sentence was left out, so
+it does not show the change at work: the model simply gave a citation for every sentence that time.
 
 ### What has been checked
 
@@ -77,7 +79,8 @@ as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)).
 
 - Leaving out a sentence without a citation, on the real model. It was added after the run above and checked with
   scripted responses. Run through the new check, none of the 43 answers the two runs showed (32 test, 11 development)
-  changes. The 2 replies that were thrown away were not kept, so whether they would now be shown is not known.
+  changes. The 2 replies that were thrown away were not kept, so whether they would now be shown is not known. In the
+  second run of the 12 development questions no sentence was left out, so the step has not been seen at work yet.
 - How the real answers look in the chat window. They were read as text; the window was tested with a stand-in.
 - A second run. Each question was asked once, and the model's answers vary, so another run may differ.
 - Conversations with follow-up questions. The test set asks each question in a new conversation.
