@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!helpdesk/**
+!content/**
+!web/**
+!eval/results/**
+**/__pycache__
+**/partial.json

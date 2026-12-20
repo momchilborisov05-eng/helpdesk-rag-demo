@@ -1,0 +1,140 @@
+:host { all: initial; }
+:host([hidden]), [hidden] { display: none !important; }
+* { box-sizing: border-box; }
+
+.panel, .launcher {
+  --paper: #f2f5f4; --sheet: #ffffff; --ink: #16324a; --soft: #4d6273; --line: #b9c6cc;
+  --rose: #c73562; --rose-dark: #a82a51; --tint: #f8dde6;
+  --head: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  font: 400 16px/1.5 "Golos Text", "Segoe UI", sans-serif; color: var(--ink); z-index: 2147483000; position: fixed;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; border-radius: 3px; }
+svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.launcher {
+  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  background: var(--rose); color: #fff; font-weight: 650; padding: 15px 24px; border-radius: 999px; box-shadow: 0 10px 24px rgb(22 50 74 / .25);
+}
+.launcher:hover { background: var(--rose-dark); }
+.launcher:focus-visible { outline-color: var(--ink); }
+@media (max-width: 599px) { .launcher span { display: none; } }
+
+/* Phone: the chat fills the screen and a patient page slides over it. */
+.panel { inset: 0; display: flex; background: var(--sheet); overflow: hidden; height: 100dvh; }
+.chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 18px; background: var(--ink); color: #fff; }
+header > div { flex: 1; min-width: 0; }
+header h2 { font: 760 28px/1 var(--head); }
+header p { font-size: 13px; line-height: 1.35; margin-top: 3px; }
+header :focus-visible { outline-color: #fff; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 8px; }
+header .icon:hover, header .plain:hover { background: rgb(255 255 255 / .14); }
+.plain { font-size: 14px; font-weight: 600; padding: 11px 10px; border-radius: 8px; }
+.bubble .plain { text-decoration: underline; text-underline-offset: 4px; padding-inline: 0; }
+
+.log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px; position: relative; }
+.log:focus-visible { outline-offset: -4px; }
+.log > * { max-width: 94%; }
+.log > * + * { margin-top: 12px; }
+.asked { width: fit-content; margin-left: auto; background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 16px 16px 4px 16px; overflow-wrap: anywhere; }
+.bubble { overflow-wrap: anywhere; padding-bottom: 10px; }
+.bubble > * + * { margin-top: 10px; }
+.bubble > ul:not(.sources) { list-style: disc; padding-left: 20px; }
+.bubble li + li { margin-top: 4px; }
+
+.stage { font-weight: 650; width: fit-content; background: linear-gradient(var(--tint), var(--tint)) no-repeat 0 60% / 100% 78%; padding: 0 4px; animation: sweep 1.5s ease-in-out infinite alternate; }
+.working ul { font-size: 15px; color: var(--soft); list-style: none !important; padding: 0 4px !important; }
+@keyframes sweep { from { background-size: 8% 78%; } to { background-size: 100% 78%; } }
+
+.suggest { display: grid; gap: 8px; justify-items: start; }
+.suggest button { border: 1.5px solid var(--ink); border-radius: 999px; padding: 9px 15px; font-size: 15px; line-height: 1.35; }
+.suggest button:hover { background: var(--paper); }
+.book { background: var(--rose); color: #fff; font-weight: 650; border-radius: 999px; padding: 10px 16px; font-size: 15px; line-height: 1.35; }
+.suggest .book { border-color: var(--rose); }
+.book:hover, .suggest .book:hover { background: var(--rose-dark); }
+
+.cite { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 1px 0 4px; background: var(--tint); color: var(--rose-dark); font: 700 15px/1 var(--head); border-radius: 10px; vertical-align: 1px; position: relative; }
+.cite::after { content: ""; position: absolute; inset: -10px -4px; }
+.cite:hover, .sources button:hover b { background: var(--rose); color: #fff; }
+.sources { border-top: 1px solid var(--line); }
+.sources button { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.35; }
+.sources b { display: inline-grid; place-items: center; width: 20px; height: 20px; background: var(--tint); color: var(--rose-dark); font: 700 15px/1 var(--head); border-radius: 10px; flex: none; }
+.sources span { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.sources button:hover span { text-decoration-color: var(--ink); }
+
+.ticket-form > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.ticket-form input, .booking select, .booking input[type="email"] { flex: 1 1 170px; min-width: 0; height: 46px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; font-size: 16px; font-weight: 400; }
+.ticket-form button, .booking button[type="submit"] { background: var(--rose); color: #fff; font-weight: 650; padding: 0 18px; height: 46px; border-radius: 999px; }
+.ticket-form button:hover, .booking button[type="submit"]:hover { background: var(--rose-dark); }
+.ticket-form p, .ticket > p { font-size: 14px; color: var(--soft); margin-top: 8px; }
+.ticket { position: relative; background: #fff; border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; }
+.ticket h3 { font: 760 24px/1 var(--head); max-width: 70%; }
+.ticket .stamp { position: absolute; top: 14px; right: 14px; margin: 0; border: 2px solid var(--rose); color: var(--rose-dark); font: 760 19px/1 var(--head); padding: 4px 7px; border-radius: 4px; transform: rotate(4deg); }
+.ticket dl { margin: 14px 0; display: grid; gap: 2px; font-size: 15px; }
+.ticket dt { font-size: 13px; color: var(--soft); }
+.ticket dd { margin-bottom: 8px; overflow-wrap: anywhere; }
+
+/* Asking for an appointment: a short form, filled in inside the chat. */
+.booking { background: var(--paper); border-radius: 12px; padding: 16px; }
+.booking h3 { font: 760 26px/1 var(--head); }
+.booking p { font-size: 15px; }
+.booking label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.booking fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.booking legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; }
+.days label { display: flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 500; cursor: pointer; }
+.days label:has(:checked) { background: var(--ink); color: #fff; }
+.days label:has(:focus-visible) { outline: 3px solid var(--rose); outline-offset: 2px; }
+.days input { accent-color: var(--rose); margin: 0; width: 16px; height: 16px; }
+.days input:focus-visible { outline: 0; }
+.booking .small { padding: 0; font-size: 13px; }
+
+.ask { display: flex; align-items: flex-end; gap: 8px; margin: 0 14px; padding: 5px 5px 5px 14px; background: #fff; border: 1.5px solid var(--ink); border-radius: 24px; }
+.ask:focus-within { border-color: var(--rose); box-shadow: 0 0 0 3px var(--tint); }
+.ask textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; padding: 10px 0; line-height: 1.4; }
+.ask textarea::placeholder, .ticket-form input::placeholder, .booking input::placeholder { color: var(--soft); opacity: 1; }
+.send { width: 44px; height: 44px; display: grid; place-items: center; background: var(--rose); color: #fff; border-radius: 50%; flex: none; }
+.send:hover { background: var(--rose-dark); }
+.over { font-size: 14px; line-height: 1.4; padding: 0 18px 8px; }
+.over:empty { display: none; }
+header .plain:disabled { opacity: .55; cursor: default; background: none; }
+.send:disabled { background: var(--paper); color: var(--soft); cursor: default; }
+.small { font-size: 12.5px; line-height: 1.4; color: var(--soft); padding: 8px 18px max(12px, env(safe-area-inset-bottom)); }
+
+.article { position: absolute; inset: 0; z-index: 1; background: #fff; display: flex; flex-direction: column; animation: slide .22s cubic-bezier(.2, .7, .2, 1); }
+.article header { padding-left: 6px; min-height: 68px; }
+.article header p { font-size: 15px; margin: 0; }
+.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 40px; position: relative; }
+.scroll:focus-visible { outline-offset: -4px; }
+.scroll h2 { font: 760 38px/.95 var(--head); outline: 0; }
+.scroll .note { font-size: 14px; color: var(--soft); margin-top: 8px; }
+.scroll .own { font-size: 14px; margin-top: 28px; }
+.scroll a { color: inherit; text-underline-offset: 4px; }
+.body { margin-top: 16px; }
+.body h3 { font-size: 17px; font-weight: 650; margin: 24px 0 6px; line-height: 1.3; }
+.body p + p, .body ul + p { margin-top: 10px; }
+.body ul { list-style: disc; padding-left: 19px; }
+.body li { margin: 3px 0; }
+.mark { background: linear-gradient(var(--tint), var(--tint)) no-repeat 0 50% / 100% 92%; box-shadow: inset 0 -2px 0 var(--rose); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 2px; margin: 0 -2px; animation: mark .55s cubic-bezier(.3, .6, .3, 1) backwards; }
+@keyframes mark { from { background-size: 0 92%; } }
+@keyframes slide { from { transform: translateX(24px); opacity: 0; } }
+
+/* Desktop: a panel in the corner that grows to the left for the patient page. */
+@media (min-width: 900px) {
+  .panel { inset: auto 24px 24px auto; width: 412px; height: min(720px, 100vh - 72px); border-radius: 14px; box-shadow: 0 0 0 1.5px var(--ink), 0 18px 50px rgb(22 50 74 / .28); transition: width .24s cubic-bezier(.2, .7, .2, 1); }
+  .panel.with-article { width: min(860px, 100vw - 48px); }
+  .chat { flex: 0 0 412px; margin-left: auto; }
+  .article { position: static; flex: 1 1 0; min-width: 0; border-right: 1.5px solid var(--ink); overflow: hidden; animation: none; }
+  .article header { background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); flex-direction: row-reverse; padding: 12px 10px 12px 22px; }
+  .article header p { flex: 1; }
+  .article header .icon:hover { background: var(--paper); }
+  .article header :focus-visible { outline-color: var(--rose); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, .panel { animation: none !important; transition: none !important; }
+}

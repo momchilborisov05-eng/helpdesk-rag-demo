@@ -1,0 +1,14 @@
+[
+  {"question": "do you take apple pay", "articles": ["ways-to-pay"]},
+  {"question": "my filling fell out and it hurts, can someone see me today", "articles": ["dental-emergencies"]},
+  {"question": "can my 16 year old come on her own", "articles": ["children"]},
+  {"question": "what happens if I just don't turn up", "articles": ["missed-and-late-appointments"]},
+  {"question": "do you bill my insurance directly", "articles": ["dental-insurance"]},
+  {"question": "I'm terrified of the dentist", "articles": ["nervous-patients"]},
+  {"question": "do you do invisalign", "articles": ["what-we-refer"]},
+  {"question": "how do I get my x-rays sent to my new dentist", "articles": ["your-records-and-privacy"]},
+  {"question": "is there parking", "articles": ["getting-here-and-parking"]},
+  {"question": "can I get the whitening deposit back if I cancel", "articles": ["receipts-deposits-and-refunds"]},
+  {"question": "can I stop getting text reminders", "articles": ["reminders-and-confirmations"]},
+  {"question": "how long is my quote valid", "articles": ["estimates-and-treatment-plans"]}
+]

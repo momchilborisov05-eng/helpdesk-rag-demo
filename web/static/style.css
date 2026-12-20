@@ -1,0 +1,151 @@
+/* Clinic wayfinding: pale paper, navy signs, and one deep rose for the way to go and whatever is pointed at. */
+@font-face {
+  font-family: "Sofia Sans Extra Condensed"; font-weight: 1 1000; font-display: swap;
+  src: url("fonts/sofia-sans-extra-condensed.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Golos Text"; font-weight: 400 900; font-display: swap;
+  src: url("fonts/golos-text.woff2") format("woff2");
+}
+
+:root {
+  --paper: #f2f5f4;
+  --sheet: #ffffff;
+  --ink: #16324a;
+  --soft: #4d6273;
+  --line: #b9c6cc;
+  --rose: #c73562;
+  --rose-dark: #a82a51;
+  --tint: #f8dde6;
+  --head: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --body: "Golos Text", "Segoe UI", sans-serif;
+  --edge: clamp(20px, 4.5vw, 72px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 56px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--body); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; border-radius: 3px; }
+h1, h2 { font-family: var(--head); font-weight: 760; line-height: .92; letter-spacing: -.005em; text-wrap: balance; }
+h2 { font-size: clamp(44px, 6vw, 76px); }
+h3 { font-size: 17px; font-weight: 650; line-height: 1.35; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 8px; z-index: 5; background: var(--sheet); padding: 8px 12px; }
+
+.demo-bar { position: sticky; top: 0; z-index: 3; background: var(--ink); color: #fff; padding: 8px var(--edge); font-size: 14px; line-height: 1.4; }
+.demo-bar strong { font-weight: 700; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; padding: 20px var(--edge); }
+.name { font: 800 32px/1 var(--head); text-decoration: none; }
+.name span { font-weight: 500; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px clamp(16px, 2vw, 28px); }
+.top nav a { font-size: 15px; padding: 8px 0; text-decoration-color: var(--line); text-underline-offset: 5px; }
+.top nav a:hover { text-decoration-color: var(--rose); }
+
+.primary, .secondary { font-weight: 650; padding: 14px 22px; border-radius: 999px; transition: background .15s, transform .12s; }
+.primary { background: var(--rose); color: #fff; }
+.primary:hover { background: var(--rose-dark); }
+.secondary { box-shadow: inset 0 0 0 2px var(--ink); }
+.secondary:hover { background: var(--sheet); }
+.primary:active, .secondary:active { transform: translateY(1px); }
+
+/* Hero: the floor plan with the route a patient walks. */
+.hero { padding: 12px var(--edge) 72px; }
+.pitch { max-width: 520px; }
+.pitch h1 { font-size: clamp(60px, 16vw, 112px); }
+.pitch p { margin: 20px 0 26px; max-width: 44ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.plan { margin-top: 40px; }
+.drawing { background: var(--sheet); border-radius: 18px; padding: clamp(8px, 2vw, 20px); box-shadow: 0 0 0 1px var(--line); }
+.drawing svg { display: block; width: 100%; height: auto; }
+.drawing .floor { fill: var(--sheet); stroke: none; transition: fill .2s; }
+.drawing .staff .floor { fill: var(--paper); }
+.drawing .walls { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: square; stroke-linejoin: miter; }
+.drawing .things { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-linejoin: round; }
+.drawing .label { font: 650 30px/1 var(--head); fill: var(--ink); }
+.drawing .small, .drawing .staff .label { font: 500 22px/1 var(--head); fill: var(--soft); }
+.drawing .route { fill: none; stroke: var(--rose); stroke-width: 5; stroke-dasharray: 3 11; stroke-linecap: round; }
+/* The route draws itself once. The mask is visible by default, so without the animation the route is simply there. */
+.drawing .reveal { fill: none; stroke: #fff; stroke-width: 16; stroke-dasharray: 1 1; stroke-dashoffset: 0; animation: draw 2.6s cubic-bezier(.45, .05, .3, 1) .4s backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.drawing .pins circle { fill: var(--ink); stroke: var(--sheet); stroke-width: 5; transition: fill .15s; }
+.drawing .pins text { font: 700 30px/1 var(--head); fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.drawing [data-room] { cursor: pointer; }
+.drawing .lit .floor { fill: var(--tint); }
+.drawing .pins .lit circle { fill: var(--rose); }
+
+.stops { margin-top: 20px; display: grid; gap: 8px; }
+.stops button { display: grid; grid-template-columns: 38px 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 12px 14px; border-radius: 12px; background: var(--ink); color: #fff; transition: background .15s; }
+.stops b { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--ink); font: 700 24px/1 var(--head); transition: background .15s, color .15s; }
+.stops span { font: 650 22px/1.1 var(--head); }
+.stops q { font-size: 15px; line-height: 1.4; color: #d5dee4; quotes: none; }
+.stops button:hover, .stops button:focus-visible, .stops button.lit { background: #1f4262; }
+.stops button:hover b, .stops button:focus-visible b, .stops button.lit b { background: var(--rose); color: #fff; }
+.hint { margin-top: 14px; font-size: 15px; color: var(--soft); }
+
+@media (min-width: 640px) {
+  .stops { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1000px) {
+  .stops { grid-template-columns: repeat(3, 1fr); }
+}
+/* Text beside the plan, once the plan still reads at that width. */
+@media (min-width: 1240px) {
+  .hero { display: grid; grid-template-columns: minmax(320px, 30fr) 70fr; gap: 8px 48px; align-items: start; padding-top: 28px; }
+  .pitch { padding-top: 24px; }
+  .pitch h1 { font-size: clamp(76px, 7.4vw, 124px); }
+  .plan { margin: 0; }
+}
+
+/* Sections */
+section { padding-inline: var(--edge); }
+.intro { margin-top: 16px; max-width: 56ch; }
+.try { background: var(--sheet); padding-block: 88px; }
+.tries { display: grid; gap: 44px 56px; margin-top: 44px; }
+.tries li + li { margin-top: 4px; }
+.tries ul { margin-top: 10px; }
+.tries button { width: 100%; padding: 10px 0; line-height: 1.5; }
+.tries button span, .index a { text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color .15s, color .15s; }
+.tries button:hover span, .tries button:focus-visible span, .index a:hover, .index a:focus-visible { color: var(--rose-dark); text-decoration-color: var(--rose); text-decoration-thickness: 2px; }
+@media (min-width: 900px) { .tries { grid-template-columns: repeat(3, 1fr); } }
+
+.how { padding-block: 96px; }
+.steps { counter-reset: step; margin-top: 44px; display: grid; gap: 36px 48px; }
+.steps li { counter-increment: step; padding-top: 18px; border-top: 3px solid var(--ink); }
+.steps h3 { font: 760 34px/1 var(--head); }
+.steps h3::before { content: counter(step) ". "; }
+.steps p { margin-top: 10px; font-size: 16px; max-width: 46ch; }
+@media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1150px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+.results { margin-top: 56px; max-width: 60ch; }
+
+.pages { padding-block: 88px; background: var(--sheet); }
+.index { columns: 270px 4; column-gap: 48px; margin-top: 40px; }
+.index section { break-inside: avoid; padding: 0 0 32px; }
+.index h3 { margin-bottom: 8px; }
+.index a { display: inline; line-height: 1.5; }
+.index li { padding: 6px 0; }
+
+footer { padding: 56px var(--edge) 120px; font-size: 15px; color: var(--soft); display: grid; gap: 16px 48px; }
+footer p { max-width: 58ch; }
+@media (min-width: 900px) { footer { grid-template-columns: repeat(3, 1fr); } }
+
+/* One patient page on its own */
+.reading { max-width: 720px; padding: 24px var(--edge) 120px; margin-inline: auto; }
+.reading .category { color: var(--soft); }
+.reading h1 { font-size: clamp(46px, 9vw, 76px); margin: 6px 0 24px; }
+.reading h3 { font-size: 20px; margin: 32px 0 8px; }
+.reading p + p, .reading ul + p { margin-top: 12px; }
+.reading ul { list-style: disc; padding-left: 20px; }
+.reading li { margin: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
