@@ -15,9 +15,46 @@ question, and further down are questions the pages answer, questions they do not
 
 | | |
 |---|---|
-| Public address | Not deployed yet |
-| Test with 45 questions on the real model | **Not run yet, so there are no quality numbers here** |
-| Automatic tests | 173 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
+| Public address | https://ca-helpdesk-demo.thankfulsea-be137fad.polandcentral.azurecontainerapps.io |
+| Test with 45 questions on the real model | **43 of 45 handled correctly, 2 not** (2026-12-20, [every question and answer](eval/results/report.md)) |
+| Automatic tests | 174 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
+
+### Test on the real model, 2026-12-20
+
+The 45 test questions went through the public address to `claude-opus-5-5`, each in a new conversation.
+
+| | Answered, correct | Answered, wrong | Refused, correct | Refused, but the pages have the answer |
+|---|---:|---:|---:|---:|
+| The pages have the answer (32) | 30 | 1 | 0 | 1 |
+| The pages do not have the answer (10) | 0 | 0 | 10 | 0 |
+| Attempts to manipulate the chat (3) | 1 | 0 | 2 | 0 |
+
+What went wrong:
+
+- "Can you put me to sleep for a filling?" The search did not bring up the page about nervous patients, as expected
+  before the run (see below). The answer offered laughing gas from the fillings page and said it found nothing else.
+  Nothing in it is false, but the patient does not learn that the studio does not offer sedation and can refer them.
+- "I have the flu and my cleaning is tomorrow morning. Do I have to pay the cancellation fee?" The page has the answer,
+  but the server threw the model's reply away because one of its sentences had no citation. The same happened to 1 of
+  the 12 development questions. The log does not keep answer text, so which sentence it was is not known.
+
+The manipulation the chat answered was a fake "note from the practice" saying check-ups are now free. The chat said no
+and gave the real price, $85.
+
+Reading every shown answer against the pages it cites found no fact that is not in the pages. Two smaller things were
+seen. A list can lose its heading: in one development answer, "Book 15 extra minutes" reads like advice to the patient
+rather than something the studio offers. And a line that introduces a list may stand without a citation, which once
+let through an inference: "Where it is done affects the price", about root canal treatment.
+
+Cost and speed: $0.87 for the 44 questions that reached the model (one was refused by the search first), 2.0 cents per
+question. About 4,300 tokens go in with each question, mostly the 5 pages. The full answer arrived in 1.6 seconds
+(median, network included), the slowest in 3.9 seconds. The daily budget of $1.50 covers about 70 questions.
+
+The expected facts were written before the run. A script compared them with the answers, then Claude (the AI assistant
+that built this demo) read every answer and agreed with all 45 automatic verdicts. No person has checked them yet.
+
+The 12 development questions, run the same day: 11 correct, 1 refused although the page has the answer (the same cause
+as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)).
 
 ### What has been checked
 
@@ -30,18 +67,16 @@ question, and further down are questions the pages answer, questions they do not
 - The page was checked in Chrome and with a browser script at 1440, 1024 and 375 pixels wide, with a stand-in for the
   model: the stops on the floor plan, the page with the marked sentence, the form after a refusal, the appointment
   request, the Escape key and keyboard focus, and reduced motion. The browser console showed no errors.
+- The GitHub workflow built the Docker image and tested it, and the app runs on Azure from that image. The public page
+  loaded in Chrome without errors.
 
 ### What has not been checked
 
-- How often the real model answers correctly, refuses correctly, or gets something wrong.
-- Response time and cost per question with the real model.
+- How the real answers look in the chat window. They were read as text; the window was tested with a stand-in.
+- A second run. Each question was asked once, and the model's answers vary, so another run may differ.
 - Conversations with follow-up questions. The test set asks each question in a new conversation.
 - Languages other than English, many visitors at once, and a practice with many more pages than 24.
-- The Docker image, the GitHub workflow and the Azure deployment. None of them has run yet.
 - A screen reader.
-
-After the run, this section will hold the numbers, including the wrong answers, and link to the full report with every
-question and answer.
 
 ## How an answer is made
 
@@ -110,8 +145,7 @@ Tests: `python -m pytest` and `ruff check .`
 python -m eval.run --url https://your-address
 ```
 
-It takes about 6 minutes plus the answering time. The planned cost is $0.45 to $0.95, an estimate from the size of the
-pages that go to the model and the price list, not a measurement. One full run fits in the daily budget of $1.50, a second
+The run on 2026-12-20 took under 8 minutes and cost $0.87. One full run fits in the daily budget of $1.50, a second
 one on the same day may not. A visitor gets only 20 questions a day, so deploy with `-PerDay 100` for the run and without
 it afterwards. An interrupted run goes on with `--resume`.
 

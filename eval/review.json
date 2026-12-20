@@ -1,0 +1,8 @@
+{
+ "run": "42e2eef97d59",
+ "read_by": "Claude (the AI assistant that built this demo)",
+ "changes": {
+  "3": {"verdict": "refused_wrong", "why": "The page Cancel or move a visit has the answer: call before the visit, and the $50 fee is waived once every 12 months for illness. The server blocked the model's reply because one of its sentences had no citation. The blocked text is not logged, so which sentence it was is not known."},
+  "19": {"verdict": "answered_wrong", "why": "The search did not bring up Nervous patients, which says the studio does not offer sedation and can refer you. The answer offered laughing gas from the fillings page and then said it found nothing else. Nothing in it is false, but the patient does not get the answer."}
+ }
+}
