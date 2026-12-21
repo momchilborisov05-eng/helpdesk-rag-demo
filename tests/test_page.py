@@ -70,7 +70,8 @@ def test_the_page_can_list_every_answer_of_the_run(client, monkeypatch, tmp_path
             "sources": [{"n": 1, "slug": "prices", "title": "Prices"}], "closest": [],
         },
     }
-    results.write_text(json.dumps({"live": True, "read_by": "Claude Code", "summary": {"questions": 1}, "rows": [row]}), encoding="utf-8")
+    run = {"live": True, "read_by": "Claude Code", "summary": {"questions": 1}, "rows": [row]}
+    results.write_text(json.dumps(run), encoding="utf-8")
     assert client.get("/api/results").json()["rows"] == [{
         "id": 7, "kind": "answerable", "verdict": "answered_right", "question": "Is it free?",
         "parts": [{"text": "Yes.", "cites": [1]}],
