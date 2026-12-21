@@ -61,6 +61,7 @@
   root.append(el("link", { rel: "stylesheet", href: url("static/widget.css"), onload: () => { host.hidden = false; } }));
 
   const log = el("div", { className: "log", role: "log", tabIndex: 0, label: "Messages" });
+  log.addEventListener("scroll", () => log.classList.toggle("scrolled", log.scrollTop > 4), { passive: true });
   const input = el("textarea", {
     rows: 1, placeholder: "Ask about visits, prices or payment", enterKeyHint: "send", label: "Your question",
   });
@@ -70,7 +71,7 @@
   const fresh = el("button", { type: "button", className: "plain", onclick: restart }, "New chat");
   const chat = el("section", { className: "chat" },
     el("header", {},
-      el("div", {}, el("h2", {}, "Front desk"), el("p", {}, "Demo practice. AI answers from 24 patient pages.")),
+      el("div", {}, el("h2", {}, "Ollander chat"), el("p", {}, "Demo practice. AI answers from 24 patient pages.")),
       fresh,
       iconButton("Close the chat", CLOSE, close)),
     log,
@@ -78,8 +79,8 @@
     form,
     el("p", { className: "small" }, "English only. Questions go to the Claude API, so leave out personal details."));
   const page = el("section", { className: "article", hidden: true });
-  const panel = el("div", { className: "panel", hidden: true, role: "dialog", label: "Front desk chat" }, page, chat);
-  const launcher = el("button", { type: "button", className: "launcher", label: "Ask the front desk", onclick: () => open() }, "Ask", el("span", {}, " the front desk"));
+  const panel = el("div", { className: "panel", hidden: true, role: "dialog", label: "Ollander chat" }, page, chat);
+  const launcher = el("button", { type: "button", className: "launcher", label: "Open the chat", onclick: () => open() }, el("span", { className: "long" }, "Open the chat"), el("span", { className: "short" }, "Chat"));
   root.append(panel, launcher);
 
   let conversation = null;
@@ -109,6 +110,7 @@
     if (panel.hidden) {
       panel.hidden = false;
       launcher.hidden = true;
+      host.toggleAttribute("data-open", true);
       cover();
       if (!log.childElementCount) greet();
       log.scrollTop = log.scrollHeight;
@@ -122,6 +124,7 @@
     closeArticle();
     panel.hidden = true;
     launcher.hidden = false;
+    host.toggleAttribute("data-open", false);
     cover();
     (opener && opener.isConnected ? opener : launcher).focus({ preventScroll: true });
     opener = null;
@@ -164,7 +167,7 @@
 
   // Puts the question at the top of the list, so that a long answer can be read from its beginning.
   function toQuestion(node) {
-    log.scrollTo({ top: node.offsetTop - 12, behavior: glide() });
+    log.scrollTo({ top: node.offsetTop - 56, behavior: glide() });
   }
 
   function grow() {

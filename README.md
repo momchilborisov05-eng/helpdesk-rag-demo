@@ -207,3 +207,8 @@ The design notes are in `docs/superpowers`. The files dated 2026-12-17 describe 
 parts, which this practice replaced.
 
 The fonts are Sofia Sans Extra Condensed and Golos Text, under the licences in `web/static/fonts`.
+
+The home page's scroll story (`web/static/scroll.js`) uses two libraries, served from `web/static/vendor` so the page
+loads nothing from another site: GSAP 3.15.1 with ScrollTrigger, under GreenSock's standard licence
+(https://gsap.com/standard-license), and Lenis 1.3.32, under the MIT licence in `web/static/vendor/lenis-LICENSE.txt`.
+With "reduce motion" on, or if either library fails to load, the page stays as the static floor plan.

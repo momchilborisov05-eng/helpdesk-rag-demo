@@ -1,5 +1,6 @@
 """The page a client opens: marked as a demo, no contact details, nothing the security policy would block."""
 
+import json
 import re
 
 import pytest
@@ -55,6 +56,27 @@ def test_no_numbers_are_shown_before_a_real_run(client, monkeypatch, tmp_path):
     assert client.get("/api/results").json() == {"measured": False}  # nobody has read the answers yet
     results.write_text('{"live": true, "read_by": "Claude Code", "summary": {"questions": 45}}', encoding="utf-8")
     assert client.get("/api/results").json() == {"measured": True, "read_by": "Claude Code", "questions": 45}
+
+
+def test_the_page_can_list_every_answer_of_the_run(client, monkeypatch, tmp_path):
+    results = tmp_path / "latest.json"
+    monkeypatch.setattr("helpdesk.server.RESULTS", results)
+    row = {
+        "id": 7, "kind": "answerable", "verdict": "answered_right", "question": "Is it free?",
+        "note": "model_found_nothing", "automatic": "x", "automatic_note": "y",
+        "answer": {
+            "outcome": "answer", "reason": "", "model": "m", "usd": 0.01, "seconds": 2, "conversation": "c",
+            "parts": [{"text": "Yes.", "cites": [{"n": 1, "ranges": [[0, 4]]}]}],
+            "sources": [{"n": 1, "slug": "prices", "title": "Prices"}], "closest": [],
+        },
+    }
+    results.write_text(json.dumps({"live": True, "read_by": "Claude Code", "summary": {"questions": 1}, "rows": [row]}), encoding="utf-8")
+    assert client.get("/api/results").json()["rows"] == [{
+        "id": 7, "kind": "answerable", "verdict": "answered_right", "question": "Is it free?",
+        "parts": [{"text": "Yes.", "cites": [1]}],
+        "sources": [{"n": 1, "slug": "prices", "title": "Prices"}],
+        "note": "",  # a code, not a note somebody wrote
+    }]
 
 
 def test_the_contact_ban_covers_every_file_we_serve():

@@ -158,6 +158,30 @@ def article_index(articles: list[Article]) -> str:
     return "\n".join(out)
 
 
+# Short codes the run writes for a refusal; the page shows only notes a person wrote.
+_CODES = {"model_found_nothing", "no_matching_words", "no_valid_citation", "sentence_without_source"}
+
+
+def _shown(row: dict) -> dict:
+    """One question of the run as the page lists it: the question, the answer word for word, its pages, the verdict."""
+    answer = row.get("answer") or {}
+    note = str(row.get("note") or "")
+    return {
+        "id": row.get("id"),
+        "kind": row.get("kind"),
+        "verdict": row.get("verdict"),
+        "question": row.get("question"),
+        "parts": [
+            {"text": str(part.get("text") or ""), "cites": [c.get("n") for c in part.get("cites") or []]}
+            for part in answer.get("parts") or []
+        ],
+        "sources": [
+            {"n": s.get("n"), "slug": s.get("slug"), "title": s.get("title")} for s in answer.get("sources") or []
+        ],
+        "note": "" if note in _CODES else note,
+    }
+
+
 def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     settings = settings or Settings.from_env()
     if client is None and settings.live:
@@ -285,7 +309,11 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         if RESULTS.exists():
             data = json.loads(RESULTS.read_text(encoding="utf-8"))
             if data.get("live") is True and data.get("read_by"):
-                return {"measured": True, "read_by": data["read_by"], **data["summary"]}
+                measured = {"measured": True, "read_by": data["read_by"], **data["summary"]}
+                rows = [_shown(row) for row in data.get("rows") or []]
+                if rows:
+                    measured["rows"] = rows
+                return measured
         return {"measured": False}
 
     @app.api_route("/healthz", methods=["GET", "HEAD"])
