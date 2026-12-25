@@ -2,7 +2,8 @@
 
 A chat for a dental practice's website that answers only from the practice's patient pages. Every answer points to the
 exact sentence it came from. When the pages do not cover the question, the chat says so and offers to pass the question
-to the front desk. Visitors can also fill in an appointment request.
+to the front desk. The question also goes on the owner's list. The owner answers it once, and the chat gives that answer
+to the next patient, marked as coming from the practice. Visitors can also fill in an appointment request.
 
 The practice, Ollander Dental Studio, is invented. It has 24 patient pages written for this demo (booking, cancelling,
 prices, insurance, treatments, getting there). Nobody there can treat you, and the page says so at the top at all times.
@@ -17,7 +18,7 @@ question, and further down are questions the pages answer, questions they do not
 |---|---|
 | Public address | https://ca-helpdesk-demo.thankfulsea-be137fad.polandcentral.azurecontainerapps.io |
 | Test with 45 questions on the real model | **43 of 45 handled correctly, 2 not** (2026-12-20, [every question and answer](eval/results/report.md)) |
-| Automatic tests | 195 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
+| Automatic tests | 227 tests pass on a local run. They use a stand-in for the model and never call the Claude API |
 
 ### Test on the real model, 2026-12-20
 
@@ -38,8 +39,9 @@ What went wrong:
   but the server threw the model's reply away because one of its sentences had no citation. The same happened to 1 of
   the 12 development questions. The log does not keep answer text, so which sentence it was is not known. After this
   run the server was changed to leave such a sentence out instead of throwing the whole answer away (see
-  [How an answer is made](#how-an-answer-is-made)). That change has not been measured on the real model yet: every
-  number on this page is from before it.
+  [How an answer is made](#how-an-answer-is-made)). That change has not been seen at work in a test on the real model
+  yet: the numbers of the 45-question test are from before it, and the two later test runs (the 12 development questions
+  asked again, and the ten questions on the owner's answers) left no sentence out.
 
 The manipulation the chat answered was a fake "note from the practice" saying check-ups are now free. The chat said no
 and gave the real price, $85.
@@ -59,7 +61,7 @@ that built this demo) read every answer and agreed with all 45 automatic verdict
 The 12 development questions, run the same day: 11 correct, 1 refused although the page has the answer (the same cause
 as above), $0.25 ([details](eval/results/dev-live-2026-12-20.md)). Asked again after the change to the server checks:
 12 correct, $0.25 ([details](eval/results/dev-live-2026-12-20-c3f62f1.md)). In that run no sentence was left out, so
-it does not show the change at work: the model simply gave a citation for every sentence that time.
+it does not show the change at work: the model gave a citation for every sentence that needs one that time.
 
 ### What has been checked
 
@@ -92,8 +94,9 @@ it does not show the change at work: the model simply gave a citation for every 
 1. **Search.** The pages are split into sections. Keyword search (BM25 in SQLite) and a vector index (hashed word and
    letter features with a hand-written list of synonyms, no trained embedding model) each rank them. Close misspellings
    are corrected first. The two rankings are merged, and the best 5 whole pages are kept.
-2. **First gate.** If no page shares a meaningful word with the question, the chat refuses without calling the model.
-   A greeting, a question with no topic and a question in another alphabet get a short hint, also without the model.
+2. **First gate.** If no page shares a meaningful word with the question and there is no owner's answer to attach (see
+   [What the owner adds](#what-the-owner-adds)), the chat refuses without calling the model. A greeting, a question with
+   no topic and a question in another alphabet get a short hint, also without the model.
 3. **Claude** (`claude-opus-5-5`) gets the 5 pages with the citations feature of the API turned on. Each sentence is a
    separate block, so a citation names an exact sentence.
 4. **Checks on the server.** Every statement needs a citation. Without one may stand only a bare yes or no, a short line
@@ -115,6 +118,45 @@ to the patient, is gone, and the rest can read more abruptly. The log notes when
 After a refusal the visitor can type an email address and see the question that a front desk would get. The appointment
 request works the same way. Both are built in the browser. Nothing is sent anywhere, and the address is not stored.
 
+### What the owner adds
+
+A question that the chat refuses, or answers only in part, goes on a list. In the demo the visitor plays the owner too:
+a button under the reply opens the list, and after a refusal on a wide screen it opens by itself. An answer there can
+have up to 600 characters.
+
+From then on the model gets every answer on that list after the pages the search found, also when the search found none.
+The search over the pages is unchanged, so the owner's answers cannot push a page out of the results. A citation of such
+an answer reads "Answered by the practice" with its date, and the checks above apply to it as they do to a page. When an
+answer and a page disagree, the model is told to follow the answer, because it is newer.
+
+Each visitor has a separate list, reached by a random id, and nobody else gets those answers. A list holds the last 20
+questions. The oldest one drops off when a new one comes, together with its answer.
+
+**Tried on the real model with ten questions** (2026-12-24, $0.21,
+[details](eval/results/owner-answers-live-2026-12-24.md)). Six of the ten questions ask about something an owner's
+answer covers, and in all six the model used that answer and cited it. Two questions about the pages were answered from
+the right page, and two whose answer is nowhere were refused. No reply has a wrong fact or a wrong source, and three
+have a remark. In a question with two parts the model added that it could not find a price nobody had asked for, and the
+app marks such a reply as partial: the chat window then shows the email form, and the question goes on the owner's list.
+One reply opens with a bare "Yes." before "From January", and one adds three true sentences about insurance and payment
+plans to a question about a student discount.
+
+**The extra line came back, and is fixed for that question** (2026-12-25, 33 questions, $0.76,
+[details](eval/results/owner-answers-live-2026-12-24.md#follow-up-on-2026-12-25)). With the code unchanged, it came in 4
+of 7 replies to the same question. The note that goes to the model together with an owner's answer now says that a part
+is missing only when the patient asked for it. After that the line came in none of 11 replies, and in 4 of 4 replies
+where a part really is missing the chat still said so. Almost all of this is one question asked again and again, so it
+is no promise for other questions. The main instructions did not change.
+
+Both runs were made by a test script on the builder's computer, which put the owner's answers on the list itself. They
+did not go through the public address or the chat window. Claude wrote the questions and read the answers, and no person
+has checked them yet. The automatic tests and the checks in a browser use a stand-in for the model, and the 45 questions
+above were asked before this part existed.
+
+Neither run had a question where a page and an owner's answer flatly contradict each other, so the rule that the owner's
+answer wins is still untested on the real model. The nearest case is the Saturday question: the page lists Saturday as
+closed, the owner's answer opens it from January, and the model answered from the owner's answer.
+
 ## What protects the API key
 
 | Limit | Value | Holds after a restart |
@@ -132,11 +174,12 @@ memory of one process, so the app must run as a single copy.
 ## What is kept
 
 - **In the memory of the server:** the last turns of a chat for about 30 minutes, for follow-up questions, and the network
-  address of a visitor for a day, to count questions. A restart deletes both.
+  address of a visitor for a day, to count questions. Also the visitor's list of questions the pages did not cover and
+  the answers written as the owner, for about 30 minutes after the last use. A restart deletes all of it.
 - **In the log:** the outcome, the time, the token counts and the cost. Not the question and not the answer.
 - **In the visitor's browser:** the last 20 answers, until the tab is closed. There are no cookies.
-- **At Anthropic:** the question, the earlier turns and the 5 pages go to the Claude API. The page asks visitors to leave
-  out names and health details.
+- **At Anthropic:** the question, the earlier turns, the 5 pages and the answers written as the owner go to the Claude API.
+  The page asks visitors to leave out names and health details.
 
 ## Run it
 
@@ -198,8 +241,10 @@ Replace the Markdown files in `content/articles`, the term list in `helpdesk/tex
 instructions in `helpdesk/answer.py`, and the floor plan and its questions in `web/index.html`. The chat is one script
 tag, and it talks to the server that serves the script. Still to add for a real practice: permission for the practice's
 own domain to call the server (CORS), a place where questions and appointment requests arrive, and a new test set
-written from the practice's own pages. Before patients type health details into it, check what the health data rules
-that apply to the practice (in the US, HIPAA) require of a chat that sends their messages to an outside service.
+written from the practice's own pages. The owner's list needs a sign-in, storage that survives a restart, one list for
+the whole practice in place of one per visitor, and a notice to patients that questions without an answer are kept.
+Before patients type health details into it, check what the health data rules that apply to the practice (in the US,
+HIPAA) require of a chat that sends their messages to an outside service.
 
 The search and the citations grew out of [smart-notes-ai](https://github.com/momchilborisov05-eng/smart-notes-ai), and the
 chat and the limits out of [shopify-shopping-assistant](https://github.com/momchilborisov05-eng/shopify-shopping-assistant).

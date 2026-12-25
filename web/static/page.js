@@ -65,7 +65,7 @@
   document.addEventListener("click", (event) => {
     const ask = event.target.closest("[data-ask]");
     if (ask) return chat.ask(ask.dataset.ask, ask);
-    const open = event.target.closest("[data-open]");
+    const open = event.target.closest("button[data-open]"); // the open chat carries data-open too
     if (open) return chat.open(open);
     const request = event.target.closest("[data-request]");
     if (request) return chat.request(request);

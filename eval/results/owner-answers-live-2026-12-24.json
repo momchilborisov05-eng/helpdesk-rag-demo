@@ -1,0 +1,569 @@
+[
+  {
+    "n": 1,
+    "question": "Do you repair dentures?",
+    "expected": "yes, next day",
+    "expected_source": "owner",
+    "cited": "owner",
+    "outcome": "answer",
+    "reason": "",
+    "text": "Yes. Most repairs are ready the next day.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-1",
+        "title": "Do you repair dentures?",
+        "answered": "2026-12-24"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.00895,
+    "seconds": 1.1,
+    "parts": [
+      {
+        "text": "Yes. ",
+        "cites": []
+      },
+      {
+        "text": "Most repairs are ready the next day.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                0,
+                41
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "question": "My denture cracked, can you fix it and how long does it take?",
+    "expected": "yes, most ready the next day",
+    "expected_source": "owner",
+    "cited": "owner",
+    "outcome": "answer",
+    "reason": "",
+    "text": "Yes, most repairs are ready the next day.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-1",
+        "title": "Do you repair dentures?",
+        "answered": "2026-12-24"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02066,
+    "seconds": 0.9,
+    "parts": [
+      {
+        "text": "Yes, most repairs are ready the next day.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                0,
+                41
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "question": "Can I get online while I wait?",
+    "expected": "yes, password on the card at the front desk",
+    "expected_source": "owner",
+    "cited": "owner",
+    "outcome": "answer",
+    "reason": "",
+    "text": "Yes. The password is on the card at the front desk.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-2",
+        "title": "Is there wifi in the waiting room?",
+        "answered": "2026-12-24"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02064,
+    "seconds": 1.3,
+    "parts": [
+      {
+        "text": "Yes. ",
+        "cites": []
+      },
+      {
+        "text": "The password is on the card at the front desk.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                5,
+                51
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "question": "Can I come in on a Saturday?",
+    "expected": "Saturdays 9 am to 1 pm from January, not 'closed'",
+    "expected_source": "owner",
+    "cited": "owner",
+    "outcome": "answer",
+    "reason": "",
+    "text": "Yes.\n\nFrom January we are open on Saturdays from 9 am to 1 pm.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-3",
+        "title": "Are you open on Saturdays?",
+        "answered": "2026-12-24"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02388,
+    "seconds": 3.1,
+    "parts": [
+      {
+        "text": "Yes.\n\n",
+        "cites": []
+      },
+      {
+        "text": "From January we are open on Saturdays from 9 am to 1 pm.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                0,
+                56
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "question": "I study at the university. Do I pay less?",
+    "expected": "no student discount",
+    "expected_source": "owner",
+    "cited": "owner+page",
+    "outcome": "answer",
+    "reason": "",
+    "text": "No. We do not have a student discount. If you have no dental insurance, you pay the same prices as everyone else. If your treatment plan costs more than $600, you can split it into up to 6 monthly payments. There is no interest and no fee.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-4",
+        "title": "Do you give a student discount?",
+        "answered": "2026-12-24"
+      },
+      {
+        "n": 2,
+        "slug": "dental-insurance",
+        "title": "Dental insurance"
+      },
+      {
+        "n": 3,
+        "slug": "payment-plans",
+        "title": "Payment plans"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02243,
+    "seconds": 2.1,
+    "parts": [
+      {
+        "text": "No. ",
+        "cites": []
+      },
+      {
+        "text": "We do not have a student discount.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                0,
+                38
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "If you have no dental insurance, you pay the same prices as everyone else.",
+        "cites": [
+          {
+            "n": 2,
+            "ranges": [
+              [
+                690,
+                764
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "If your treatment plan costs more than $600, you can split it into up to 6 monthly payments.",
+        "cites": [
+          {
+            "n": 3,
+            "ranges": [
+              [
+                0,
+                92
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "There is no interest and no fee.",
+        "cites": [
+          {
+            "n": 3,
+            "ranges": [
+              [
+                93,
+                125
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "question": "How much is in-studio whitening?",
+    "expected": "$450, from the page",
+    "expected_source": "page",
+    "cited": "page",
+    "outcome": "answer",
+    "reason": "",
+    "text": "In-studio whitening takes about 90 minutes and costs $450. When you book, you pay a $100 deposit, which is taken off the price. The deposit is refunded if you cancel at least 48 hours ahead. Whitening is paid on the day and cannot go on a payment plan.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "teeth-whitening",
+        "title": "Teeth whitening"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02386,
+    "seconds": 1.8,
+    "parts": [
+      {
+        "text": "In-studio whitening takes about 90 minutes and costs $450.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                99,
+                157
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "When you book, you pay a $100 deposit, which is taken off the price.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                158,
+                226
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "The deposit is refunded if you cancel at least 48 hours ahead.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                227,
+                289
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "Whitening is paid on the day and cannot go on a payment plan.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                785,
+                846
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "question": "When do you open on Tuesday?",
+    "expected": "10 am, from the page",
+    "expected_source": "page",
+    "cited": "page",
+    "outcome": "answer",
+    "reason": "",
+    "text": "Tuesday: 10 am to 7 pm. The last appointments start at 6 pm.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "opening-hours",
+        "title": "Opening hours"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.02064,
+    "seconds": 1.4,
+    "parts": [
+      {
+        "text": "Tuesday: 10 am to 7 pm.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                64,
+                87
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "The last appointments start at 6 pm.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                435,
+                471
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 8,
+    "question": "How much does a denture repair cost?",
+    "expected": "says that the pages do not cover the price",
+    "expected_source": "none",
+    "cited": "none",
+    "outcome": "refusal",
+    "reason": "model_found_nothing",
+    "text": "I couldn't find this in our patient pages.",
+    "sources": [],
+    "model": "claude-opus-5-5",
+    "usd": 0.02378,
+    "seconds": 2.8,
+    "parts": [
+      {
+        "text": "I couldn't find this in our patient pages.",
+        "cites": []
+      }
+    ]
+  },
+  {
+    "n": 9,
+    "question": "Do you fix dentures, and how much are take-home whitening trays?",
+    "expected": "yes next day, and $290",
+    "expected_source": "both",
+    "cited": "owner+page",
+    "outcome": "partial",
+    "reason": "",
+    "text": "Yes, most repairs are ready the next day. Take-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+    "sources": [
+      {
+        "n": 1,
+        "slug": "answer-1",
+        "title": "Do you repair dentures?",
+        "answered": "2026-12-24"
+      },
+      {
+        "n": 2,
+        "slug": "teeth-whitening",
+        "title": "Teeth whitening"
+      }
+    ],
+    "model": "claude-opus-5-5",
+    "usd": 0.0247,
+    "seconds": 2.2,
+    "parts": [
+      {
+        "text": "Yes, most repairs are ready the next day.",
+        "cites": [
+          {
+            "n": 1,
+            "ranges": [
+              [
+                0,
+                41
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "Take-home trays cost $290.",
+        "cites": [
+          {
+            "n": 2,
+            "ranges": [
+              [
+                311,
+                337
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "We take a scan of your teeth, and you collect the trays about 1 week later.",
+        "cites": [
+          {
+            "n": 2,
+            "ranges": [
+              [
+                338,
+                413
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "You must be 18 or older.",
+        "cites": [
+          {
+            "n": 2,
+            "ranges": [
+              [
+                504,
+                528
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": " ",
+        "cites": []
+      },
+      {
+        "text": "You need a check-up at our studio within the last 6 months.",
+        "cites": [
+          {
+            "n": 2,
+            "ranges": [
+              [
+                531,
+                590
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "text": "\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+        "cites": []
+      }
+    ]
+  },
+  {
+    "n": 10,
+    "question": "Do you sell gift cards?",
+    "expected": "not covered",
+    "expected_source": "none",
+    "cited": "none",
+    "outcome": "refusal",
+    "reason": "model_found_nothing",
+    "text": "I couldn't find this in our patient pages.",
+    "sources": [],
+    "model": "claude-opus-5-5",
+    "usd": 0.02003,
+    "seconds": 0.9,
+    "parts": [
+      {
+        "text": "I couldn't find this in our patient pages.",
+        "cites": []
+      }
+    ]
+  }
+]

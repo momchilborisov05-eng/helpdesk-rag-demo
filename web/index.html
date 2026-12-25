@@ -167,7 +167,7 @@
     <li><h3>Search</h3><p>The server searches all 24 patient pages by words, close spellings and a short list of synonyms. The five best go on. If nothing matches, the chat says so at once.</p></li>
     <li><h3>Write</h3><p>Claude Opus 5.5 reads those five pages. It has to attach the sentence it used to every statement in the answer.</p></li>
     <li><h3>Check</h3><p>The server looks up each cited sentence and compares the prices, times and ages in the answer with the cited pages. An answer that fails is thrown away.</p></li>
-    <li><h3>Show</h3><p>You get the answer with the sentence marked on its page. Without a source, you get an honest “I couldn’t find this” and a form for the front desk.</p></li>
+    <li><h3>Show</h3><p>You get the answer with the sentence marked on its page. Without a source, you get an honest “I couldn’t find this” and a form for the front desk. The question also goes on the owner’s list.</p></li>
   </ol>
   <figure class="proof">
     <figcaption>
@@ -193,6 +193,36 @@
   <div id="results" class="results" hidden></div>
 </section>
 
+<section class="gaps" id="gaps">
+  <h2>What it cannot answer goes to the owner</h2>
+  <p class="intro">The question waits on the owner’s list. The owner answers it once, and the next patient gets that answer, marked as coming from the practice.</p>
+  <div class="loop">
+    <div class="talk">
+      <h3>A patient asks</h3>
+      <p class="asked">Do you repair dentures?</p>
+      <p class="said">I couldn’t find this in our patient pages.</p>
+    </div>
+    <div class="slip">
+      <h3>The owner answers once</h3>
+      <p class="title">Do you repair dentures?</p>
+      <p class="answer">Yes, most repairs are ready the next day.</p>
+      <p class="stamp">Published</p>
+      <p class="note">The answer carries its date, and the owner can change it later.</p>
+    </div>
+    <div class="talk again">
+      <h3>The next patient asks</h3>
+      <p class="asked">Do you repair dentures?</p>
+      <p class="said">Yes, most repairs are ready the next day.<b>1</b></p>
+      <p class="from"><b>1</b>Answered by the practice</p>
+    </div>
+  </div>
+  <div class="both">
+    <button class="primary" type="button" data-ask="Do you repair dentures?">Try both sides in the chat</button>
+    <p>The chat will not find this, so it offers you the owner’s side. Write the answer there, then ask again as the next patient.</p>
+  </div>
+  <p class="made">An example written for this page, not a recorded answer.</p>
+</section>
+
 <section class="pages" id="pages">
   <h2>Everything the chat knows</h2>
   <p class="intro">Read any page, then ask something it does not cover. A number beside a page is the stop on the route that quotes it.</p>
@@ -206,7 +236,7 @@ $article_index
     <h2>Now ask your own</h2>
     <p>Type any question a patient might have. The chat answers from the pages or tells you it cannot.</p>
     <button class="primary" type="button" data-open>Open the chat</button>
-    <p class="owner" id="owners">For practice owners: the same chat can run on your own pages. It answers from your prices, hours and rules, and says so when they do not cover a question. To have it set up on your pages, reply to the message that brought you this link.</p>
+    <p class="owner" id="owners">For practice owners: the same chat can run on your own pages. It answers from your prices, hours and rules, says so when they do not cover a question, and keeps that question for you to answer. Your list opens only after you sign in, a step this demo leaves out. To have it set up on your pages, reply to the message that brought you this link.</p>
   </div>
   <svg class="trace" viewBox="0 0 1000 600" aria-hidden="true" focusable="false">
     <defs>
@@ -239,6 +269,7 @@ $article_index
       <ul>
         <li>Your questions go to the Claude API to write the answer, so leave out names and health details.</li>
         <li>The server keeps a chat in memory for about 30 minutes, for follow-up questions, and your network address for a day, to count questions.</li>
+        <li>Questions it cannot answer go on a list that only you see, with the answers you write as the owner. Your later questions send those answers to the Claude API too. The list is erased about 30 minutes after you last use it.</li>
         <li>It does not log what you type.</li>
         <li>Your browser keeps the last 20 answers until you close the tab.</li>
         <li>The appointment form sends nothing. There are no cookies.</li>
@@ -254,6 +285,7 @@ $article_index
     <nav aria-label="Sections">
       <a href="#try">Catch it out</a>
       <a href="#how">How it answers</a>
+      <a href="#gaps">The owner’s side</a>
       <a href="#pages">Patient pages</a>
     </nav>
     <p>A working demo of a chat that answers only from a practice’s own pages.</p>

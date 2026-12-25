@@ -135,7 +135,7 @@ h3 { font-size: 17px; font-weight: 650; line-height: 1.35; }
 
 /* Sections. Each one sizes its own columns, so they still fit when the open chat takes part of the screen. */
 section { padding-inline: var(--edge) calc(var(--edge) + var(--dock)); }
-.try, .how, .pages { container-type: inline-size; }
+.try, .how, .gaps, .pages { container-type: inline-size; }
 .intro { margin-top: 16px; max-width: 56ch; }
 
 /* Test questions, shown the way they will look in the chat */
@@ -221,6 +221,49 @@ section { padding-inline: var(--edge) calc(var(--edge) + var(--dock)); }
 }
 
 /* Every page the chat may quote, one column per subject */
+/* A question the pages miss goes to the owner and comes back to the next patient. The dotted route draws that loop. */
+.gaps { background: var(--ink); color: #fff; padding-block: 88px; }
+.gaps h2 { max-width: 20ch; }
+.gaps .intro { color: #d5dee4; }
+.gaps :focus-visible { outline-color: #fff; }
+.loop { margin-top: 52px; display: grid; gap: 44px; }
+.loop > div { position: relative; }
+.loop h3 { font: 760 32px/1 var(--head); }
+.loop .talk { display: grid; gap: 12px; align-content: start; }
+.loop .talk > p { max-width: 26rem; }
+.loop .asked { justify-self: start; margin-top: 4px; padding: 11px 16px; border-radius: 18px 18px 18px 4px; background: rgb(255 255 255 / .14); }
+.loop .said b, .loop .from b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin: 0 1px 0 4px; background: var(--tint); color: var(--ink); font: 700 15px/1 var(--head); border-radius: 10px; vertical-align: 1px; }
+.loop .from { display: flex; gap: 10px; align-items: center; font-size: 15px; color: #d5dee4; }
+.loop .from b { margin: 0; }
+.loop .slip { background: var(--sheet); color: var(--ink); border-radius: 6px; padding: 24px 24px 26px; }
+.loop .title { margin-top: 18px; font-weight: 650; }
+.loop .answer { margin-top: 10px; padding: 12px 14px; background: var(--paper); border-left: 3px solid var(--rose); font-size: 19px; line-height: 1.4; }
+.loop .stamp { position: absolute; top: 20px; right: 18px; border: 2px solid var(--rose); color: var(--rose-dark); font: 760 21px/1 var(--head); padding: 4px 8px; border-radius: 4px; transform: rotate(4deg); }
+.loop .slip h3 { max-width: calc(100% - 104px); }
+.loop .note { margin-top: 14px; font-size: 15px; color: var(--soft); }
+.loop .talk:first-child::after, .loop .again::before { content: ""; position: absolute; left: 24px; width: 5px; height: 32px; background: radial-gradient(circle, #ef7fa0 2.4px, transparent 2.9px) center top / 5px 14px repeat-y; }
+.loop .talk:first-child::after { top: calc(100% + 8px); }
+.loop .again::before { bottom: calc(100% + 8px); }
+.both { margin-top: 48px; display: grid; gap: 16px 28px; justify-items: start; align-items: center; }
+.both p { max-width: 56ch; font-size: 16px; color: #d5dee4; }
+.made { margin-top: 28px; font-size: 15px; color: #b6c4cd; }
+@container (min-width: 800px) {
+  .loop { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px 112px; }
+  .loop .slip { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; padding: 28px 30px 26px; }
+  .loop .title { margin-top: 36px; }
+  .loop .answer { font-size: 23px; padding: 16px 18px; }
+  .loop .note { margin-top: auto; padding-top: 20px; }
+  .loop .stamp { top: 26px; right: 24px; }
+  /* The route leaves the first question for the owner's card and comes back at the second answer. */
+  .loop .talk { grid-template-columns: auto minmax(0, 1fr); }
+  .loop .talk > * { grid-column: 1; }
+  .loop .talk h3, .loop .talk .from { grid-column: 1 / -1; }
+  .loop .talk:first-child::after, .loop .again::before { position: static; grid-column: 2; align-self: center; width: auto; height: 5px; margin: 0 -100px 0 14px; background: radial-gradient(circle, #ef7fa0 2.4px, transparent 2.9px) left center / 14px 5px round no-repeat; }
+  .loop .talk:first-child::after { grid-row: 2; }
+  .loop .again::before { grid-row: 3; }
+  .both { grid-template-columns: auto 1fr; }
+}
+
 .pages { padding-block: 88px; background: var(--sheet); }
 .index { display: grid; gap: 40px; margin-top: 44px; }
 .index section { padding: 16px 0 0; border-top: 3px solid var(--ink); }

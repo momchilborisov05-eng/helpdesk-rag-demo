@@ -54,6 +54,17 @@ the pages say about booking or emergencies, or write the sentence above.
 - You cannot see or change the calendar, patient records or bills, and you cannot grant discounts, refunds or \
 exceptions. For such requests, say what the pages say about the topic or write the sentence above."""
 
+# Sent only together with such an answer, so without one the chat works exactly as it was tested.
+OWNER_NOTE = """
+
+Some of the attached documents are not pages: the owner of the studio wrote them in answer to an earlier question, and \
+their context says so. The title is that question and the text is the owner's answer, so read the two together. \
+Everything above holds for them as it does for the pages, citations included. When the owner's answer and a page \
+disagree, follow the owner's answer, because it is newer.
+
+A part is missing only when the patient asked for it and no document answers it. When everything the patient asked has \
+its answer, end there: do not name a price or another detail that the patient did not ask for as missing."""
+
 
 @dataclass(frozen=True)
 class Turn:
@@ -67,7 +78,7 @@ class Reply:
 
     outcome: str
     parts: list[dict] = field(default_factory=list)  # {"text": str, "cites": [{"n": 1, "ranges": [[start, end]]}]}
-    sources: list[dict] = field(default_factory=list)  # {"n": 1, "slug": str, "title": str}
+    sources: list[dict] = field(default_factory=list)  # {"n": 1, "slug": str, "title": str}, see ``card``
     reason: str = ""  # for the log and the test report, never shown to visitors
     model: str = ""
     cost_usd: float = 0.0
@@ -77,6 +88,12 @@ class Reply:
     @property
     def text(self) -> str:
         return "".join(p["text"] for p in self.parts)
+
+
+def card(article: Article) -> dict:
+    """What the page needs to name an article. Only an answer of the owner has a date."""
+    dated = {"answered": article.answered} if article.answered else {}
+    return {"slug": article.slug, "title": article.title, **dated}
 
 
 def refusal(reason: str) -> Reply:
@@ -106,6 +123,10 @@ def article_blocks(article: Article) -> list[_Block]:
     return out
 
 
+def owner_context(article: Article) -> str:
+    return f"Written by the owner of the studio on {article.answered}, in answer to the question in the title."
+
+
 def build_messages(question: str, history: list[Turn], hits: list[Hit]) -> tuple[list[dict], list[list[_Block]]]:
     """The conversation for the API, and the blocks of each attached article to resolve the citations with."""
     messages: list[dict] = []
@@ -115,6 +136,7 @@ def build_messages(question: str, history: list[Turn], hits: list[Hit]) -> tuple
     documents = [{
         "type": "document",
         "title": h.article.title,
+        **({"context": owner_context(h.article)} if h.article.answered else {}),
         "source": {"type": "content", "content": [{"type": "text", "text": b.text} for b in doc]},
         "citations": {"enabled": True},
     } for h, doc in zip(hits, blocks, strict=True)]
@@ -226,7 +248,7 @@ def check_response(response, question: str, hits: list[Hit], blocks: list[list[_
 
     parts[0]["text"] = parts[0]["text"].lstrip()
     parts[-1]["text"] = parts[-1]["text"].rstrip()
-    sources = [{"n": n, "slug": hits[d].article.slug, "title": hits[d].article.title} for d, n in numbers.items()]
+    sources = [{"n": n, **card(hits[d].article)} for d, n in numbers.items()]
     return Reply("partial" if missing else "answer", parts, sources,
                  reason="removed_sentence_without_source" if left_out else "")
 
@@ -250,14 +272,15 @@ class Answerer:
         if self._client is None:
             return Reply("search_only", reason="no_key")
         messages, blocks = build_messages(question, history, hits)
-        size = len(SYSTEM) + len(question) + sum(len(t.question) + len(t.answer) for t in history)
-        size += sum(len(b.text) for doc in blocks for b in doc)
+        system = SYSTEM + OWNER_NOTE if any(h.article.answered for h in hits) else SYSTEM
+        size = len(system) + len(question) + sum(len(t.question) + len(t.answer) for t in history)
+        size += sum(len(h.article.title) for h in hits) + sum(len(b.text) for doc in blocks for b in doc)
         ticket = self._budget.reserve(worst_case_cost(size, MAX_TOKENS))
         if ticket is None:
             return Reply("search_only", reason="daily_budget")
         cost: float | None = None  # unknown until the API answers; the budget then keeps the whole reservation
         try:
-            response = await self._ask(messages)
+            response = await self._ask(system, messages)
             cost = call_cost(response.model, response.usage)
         except anthropic.APIStatusError as e:  # the API turned the request down, so nothing was generated
             cost = 0.0
@@ -273,12 +296,12 @@ class Answerer:
         reply.tokens_in, reply.tokens_out = response.usage.input_tokens, response.usage.output_tokens
         return reply
 
-    async def _ask(self, messages: list[dict]):
+    async def _ask(self, system: str, messages: list[dict]):
         def call():
             return self._client.beta.messages.create(
                 model=self.model,
                 max_tokens=MAX_TOKENS,
-                system=SYSTEM,
+                system=system,
                 messages=messages,
                 output_config={"effort": self.effort},
                 betas=["server-side-fallback-2026-07-01"],

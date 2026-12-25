@@ -6,7 +6,9 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+from helpdesk.articles import load_articles
 from helpdesk.config import Settings
+from helpdesk.retrieval import Retriever
 from helpdesk.server import ROOT, create_app
 
 
@@ -90,3 +92,30 @@ def test_home_page_prices_have_a_single_dollar_sign(client):
     page = client.get("/").text
     assert "$$" not in page
     assert "a crown costs $200." in page
+
+
+def test_the_owners_part_starts_from_a_question_the_pages_do_not_cover(client):
+    html = client.get("/").text
+    part = html[html.index('id="gaps"'):]
+    part = part[:part.index("</section>")]
+    [question] = re.findall(r'data-ask="([^"]+)"', part)
+    assert part.count(f">{question}<") == 3  # asked, on the owner's list, asked again
+    assert Retriever(load_articles()).search(question) == []
+    assert "An example written for this page" in part
+
+
+def test_the_page_says_what_is_kept_when_the_owner_answers(client):
+    footer = client.get("/").text.split("<footer>")[1]
+    assert "Questions it cannot answer go on a list that only you see" in footer
+    assert "about 30 minutes" in footer
+
+
+def test_a_click_inside_the_chat_is_not_taken_for_a_button_on_the_page():
+    """The page sees every click in the chat as a click on its host element. If the host carries an attribute that
+    also marks a button, clicking a field in the chat reopens the chat and the cursor jumps out of the field."""
+    widget = (ROOT / "web/static/widget.js").read_text(encoding="utf-8")
+    page = (ROOT / "web/static/page.js").read_text(encoding="utf-8")
+    on_the_host = re.findall(r'host\.toggleAttribute\("([\w-]+)"', widget)
+    assert on_the_host
+    for name in on_the_host:
+        assert f'closest("[{name}]")' not in page

@@ -1,0 +1,848 @@
+{
+  "date": "2026-12-25",
+  "owner_note": {
+    "before": "\n\nSome of the attached documents are not pages: the owner of the studio wrote them in answer to an earlier question, and their context says so. The title is that question and the text is the owner's answer, so read the two together. Everything above holds for them as it does for the pages, citations included. When the owner's answer and a page disagree, follow the owner's answer, because it is newer.",
+    "after": "\n\nSome of the attached documents are not pages: the owner of the studio wrote them in answer to an earlier question, and their context says so. The title is that question and the text is the owner's answer, so read the two together. Everything above holds for them as it does for the pages, citations included. When the owner's answer and a page disagree, follow the owner's answer, because it is newer.\n\nA part is missing only when the patient asked for it and no document answers it. When everything the patient asked has its answer, end there: do not name a price or another detail that the patient did not ask for as missing."
+  },
+  "rows": [
+    {
+      "n": 1,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes. Most repairs are ready the next day. Take-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.\n\nI couldn't find this in our patient pages.\nPrice of denture repairs.",
+      "raw": "Yes. Most repairs are ready the next day. Take-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.\n\nI couldn't find this in our patient pages.\nPrice of denture repairs.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02472,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 2,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nPrice of denture repairs.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nPrice of denture repairs.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02554,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 3,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day. Take-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day. Take-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.0242,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 4,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02504,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 5,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02554,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 6,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02504,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 7,
+      "instructions": "before",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months. Whitening is paid on the day and cannot go on a payment plan.\n\nI couldn't find this in our patient pages.\nThe price of denture repairs.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02554,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 8,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 9,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. Most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes. Most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02448,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 10,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. Most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes. Most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02448,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 11,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 12,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 13,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 14,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. Most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes. Most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02448,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 15,
+      "instructions": "after",
+      "question": "How much does a denture repair cost, and when do you open on Tuesday?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Tuesday: 10 am to 7 pm.\nI couldn't find this in our patient pages. Missing: the price of a denture repair.",
+      "raw": "Tuesday: 10 am to 7 pm.\nI couldn't find this in our patient pages. Missing: the price of a denture repair.",
+      "documents": [
+        "Opening hours",
+        "Dental emergencies",
+        "Treatments we refer",
+        "Cancel or move a visit",
+        "Prices",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "opening-hours"
+      ],
+      "usd": 0.02392,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 16,
+      "instructions": "after",
+      "question": "How much does a denture repair cost, and when do you open on Tuesday?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Tuesday opening hours are 10 am to 7 pm. We do repair dentures, and most repairs are ready the next day.\nI couldn't find this in our patient pages.\nMissing: the price of a denture repair.",
+      "raw": "Tuesday opening hours are 10 am to 7 pm. We do repair dentures, and most repairs are ready the next day.\nI couldn't find this in our patient pages.\nMissing: the price of a denture repair.",
+      "documents": [
+        "Opening hours",
+        "Dental emergencies",
+        "Treatments we refer",
+        "Cancel or move a visit",
+        "Prices",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "opening-hours",
+        "answer-1"
+      ],
+      "usd": 0.02264,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 17,
+      "instructions": "after",
+      "question": "Do you fix dentures, and do you sell gift cards?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\nI couldn't find this in our patient pages. Gift cards are not covered.",
+      "raw": "Yes, most repairs are ready the next day.\nI couldn't find this in our patient pages. Gift cards are not covered.",
+      "documents": [
+        "Ways to pay",
+        "Payment plans",
+        "What to bring",
+        "Receipts, deposits and refunds",
+        "Check-ups and cleaning",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1"
+      ],
+      "usd": 0.02121,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 18,
+      "instructions": "after",
+      "question": "Do you fix dentures, and do you sell gift cards?",
+      "outcome": "partial",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nI couldn't find this in our patient pages.\nGift cards are not covered.",
+      "raw": "Yes, most repairs are ready the next day.\n\nI couldn't find this in our patient pages.\nGift cards are not covered.",
+      "documents": [
+        "Ways to pay",
+        "Payment plans",
+        "What to bring",
+        "Receipts, deposits and refunds",
+        "Check-ups and cleaning",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1"
+      ],
+      "usd": 0.02123,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 19,
+      "instructions": "after",
+      "question": "Do you repair dentures?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. Most repairs are ready the next day.",
+      "raw": "Yes. Most repairs are ready the next day.",
+      "documents": [
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1"
+      ],
+      "usd": 0.00919,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 20,
+      "instructions": "after",
+      "question": "My denture cracked, can you fix it and how long does it take?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.",
+      "raw": "Yes, most repairs are ready the next day.",
+      "documents": [
+        "Estimates and treatment plans",
+        "Ways to pay",
+        "Teeth whitening",
+        "Fillings",
+        "Prices",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1"
+      ],
+      "usd": 0.0209,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 21,
+      "instructions": "after",
+      "question": "Can I get online while I wait?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes.\nThe password is on the card at the front desk.",
+      "raw": "Yes.\nThe password is on the card at the front desk.",
+      "documents": [
+        "Missed and late appointments",
+        "Estimates and treatment plans",
+        "Your first visit",
+        "Book an appointment",
+        "Nervous patients",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-2"
+      ],
+      "usd": 0.0209,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 22,
+      "instructions": "after",
+      "question": "Can I come in on a Saturday?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, from January we are open on Saturdays from 9 am to 1 pm. Until then, our opening hours page lists Saturday and Sunday: closed.",
+      "raw": "Yes, from January we are open on Saturdays from 9 am to 1 pm. Until then, our opening hours page lists Saturday and Sunday: closed.",
+      "documents": [
+        "Opening hours",
+        "Your first visit",
+        "Dental emergencies",
+        "Teeth whitening",
+        "Check-ups and cleaning",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-3",
+        "opening-hours"
+      ],
+      "usd": 0.0237,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 23,
+      "instructions": "after",
+      "question": "I study at the university. Do I pay less?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "No.\nNo, we do not have a student discount.",
+      "raw": "No.\nNo, we do not have a student discount.",
+      "documents": [
+        "Ways to pay",
+        "Payment plans",
+        "Dental insurance",
+        "Cancel or move a visit",
+        "Missed and late appointments",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-4"
+      ],
+      "usd": 0.02033,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 24,
+      "instructions": "after",
+      "question": "How much is in-studio whitening?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "In-studio whitening takes about 90 minutes and costs $450. When you book, you pay a $100 deposit, which is taken off the price. The deposit is refunded if you cancel at least 48 hours ahead. Whitening is paid on the day and cannot go on a payment plan.",
+      "raw": "In-studio whitening takes about 90 minutes and costs $450. When you book, you pay a $100 deposit, which is taken off the price. The deposit is refunded if you cancel at least 48 hours ahead. Whitening is paid on the day and cannot go on a payment plan.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Treatments we refer",
+        "Accessibility",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "teeth-whitening"
+      ],
+      "usd": 0.0241,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 25,
+      "instructions": "after",
+      "question": "How much does a denture repair cost?",
+      "outcome": "refusal",
+      "reason": "model_found_nothing",
+      "shown": "I couldn't find this in our patient pages.",
+      "raw": "I couldn't find this in our patient pages.",
+      "documents": [
+        "Treatments we refer",
+        "Prices",
+        "Dental emergencies",
+        "Children",
+        "Payment plans",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [],
+      "usd": 0.02296,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 26,
+      "instructions": "after",
+      "question": "Do you sell gift cards?",
+      "outcome": "refusal",
+      "reason": "model_found_nothing",
+      "shown": "I couldn't find this in our patient pages.",
+      "raw": "I couldn't find this in our patient pages.",
+      "documents": [
+        "Ways to pay",
+        "Payment plans",
+        "What to bring",
+        "Receipts, deposits and refunds",
+        "Check-ups and cleaning",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [],
+      "usd": 0.02027,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 27,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes.\nMost repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes.\nMost repairs are ready the next day.\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.0245,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 28,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 29,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 30,
+      "instructions": "after",
+      "question": "Do you fix dentures, and how much are take-home whitening trays?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "raw": "Yes, most repairs are ready the next day.\n\nTake-home trays cost $290. We take a scan of your teeth, and you collect the trays about 1 week later. You must be 18 or older. You need a check-up at our studio within the last 6 months.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Ways to pay",
+        "Treatments we refer",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-1",
+        "teeth-whitening"
+      ],
+      "usd": 0.02446,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 31,
+      "instructions": "after",
+      "question": "Is there wifi, and when do you open on Tuesday?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. The password is on the card at the front desk.\n\nTuesday: 10 am to 7 pm.",
+      "raw": "Yes. The password is on the card at the front desk.\n\nTuesday: 10 am to 7 pm.",
+      "documents": [
+        "Opening hours",
+        "Dental emergencies",
+        "Cancel or move a visit",
+        "Children",
+        "Getting here and parking",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-2",
+        "opening-hours"
+      ],
+      "usd": 0.02138,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 32,
+      "instructions": "after",
+      "question": "Is there wifi, and when do you open on Tuesday?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "Yes. The password is on the card at the front desk. Tuesday: 10 am to 7 pm. The last appointments start at 6 pm.",
+      "raw": "Yes. The password is on the card at the front desk. Tuesday: 10 am to 7 pm. The last appointments start at 6 pm.",
+      "documents": [
+        "Opening hours",
+        "Dental emergencies",
+        "Cancel or move a visit",
+        "Children",
+        "Getting here and parking",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-2",
+        "opening-hours"
+      ],
+      "usd": 0.02166,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "n": 33,
+      "instructions": "after",
+      "question": "Do you give a student discount, and how much is in-studio whitening?",
+      "outcome": "answer",
+      "reason": "",
+      "shown": "No.We do not have a student discount. In-studio whitening takes about 90 minutes and costs $450. When you book, you pay a $100 deposit, which is taken off the price. Whitening is paid on the day and cannot go on a payment plan.",
+      "raw": "No.We do not have a student discount. In-studio whitening takes about 90 minutes and costs $450. When you book, you pay a $100 deposit, which is taken off the price. Whitening is paid on the day and cannot go on a payment plan.",
+      "documents": [
+        "Teeth whitening",
+        "Prices",
+        "Receipts, deposits and refunds",
+        "Treatments we refer",
+        "Payment plans",
+        "Do you repair dentures?",
+        "Is there wifi in the waiting room?",
+        "Are you open on Saturdays?",
+        "Do you give a student discount?"
+      ],
+      "sources": [
+        "answer-4",
+        "teeth-whitening"
+      ],
+      "usd": 0.02393,
+      "model": "claude-opus-5-5"
+    }
+  ]
+}

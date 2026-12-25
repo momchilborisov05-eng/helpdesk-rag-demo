@@ -25,6 +25,7 @@ class Article:
     title: str
     category: str
     body: str
+    answered: str = ""  # the date the owner wrote it, for an answer that is not one of the pages
 
 
 def load_articles(directory: Path = CONTENT_DIR) -> list[Article]:

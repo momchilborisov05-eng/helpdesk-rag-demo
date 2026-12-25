@@ -171,12 +171,13 @@ def test_old_conversations_and_visitors_are_removed_without_a_new_question(monke
     swept = []
     app.state.conversations.expire = lambda: swept.append("conversations")
     app.state.limiter.expire = lambda: swept.append("visitors")
+    app.state.desks.expire = lambda: swept.append("desks")
 
     async def go():
         async with app.router.lifespan_context(app):
             await asyncio.sleep(0.05)
     asyncio.run(go())
-    assert {"conversations", "visitors"} <= set(swept)
+    assert {"conversations", "visitors", "desks"} <= set(swept)
 
 
 def test_the_answer_names_the_model_and_its_cost():

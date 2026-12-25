@@ -69,11 +69,15 @@
   const form = el("form", { className: "ask", onsubmit: submit }, input, send);
   const tooLong = el("p", { className: "over", role: "status" });
   const fresh = el("button", { type: "button", className: "plain", onclick: restart }, "New chat");
+  // The way to the owner's side. It is there once the visitor's list of unanswered questions exists.
+  const ownerBar = el("button", { type: "button", className: "owner-bar", hidden: true, onclick: (event) => openOwner(event.currentTarget) },
+    el("b", {}, "Owner’s side"), el("span", {}, "Questions the pages did not answer"));
   const chat = el("section", { className: "chat" },
     el("header", {},
       el("div", {}, el("h2", {}, "Ollander chat"), el("p", {}, "Demo practice. AI answers from 24 patient pages.")),
       fresh,
       iconButton("Close the chat", CLOSE, close)),
+    ownerBar,
     log,
     tooLong,
     form,
@@ -89,6 +93,8 @@
   let opener = null;
   let articleOpener = null;
   let articleRequest = 0;
+  let desk = null; // the id of this visitor's list of questions that the pages could not answer
+  const drafts = new Map(); // what the owner has typed and not published yet, by question number
 
   // ---------------------------------------------------------------- opening and closing
 
@@ -209,19 +215,23 @@
     stage.classList.add("working");
     toQuestion(asked);
     try {
-      const reply = await request(question, (articles) => {
+      const reply = await request(question, ({ articles, answers }) => {
+        const count = (number, one) => number && `${number} ${one}${number === 1 ? "" : "s"}`;
+        const found = [count(articles.length, "page"), count(answers, "answer")].filter(Boolean).join(" and ");
         stage.replaceChildren(
-          el("p", { className: "stage" }, `Reading ${articles.length} page${articles.length === 1 ? "" : "s"}`),
+          el("p", { className: "stage" }, `Reading ${found}${answers ? " from the practice" : ""}`),
           el("ul", {}, ...articles.map((article) => el("li", {}, article.title))));
         toQuestion(asked);
       });
       stage.remove();
       conversation = reply.conversation;
+      useDesk(reply.desk);
       messages.push({ question, reply });
       save();
       const first = show(question, reply);
       toQuestion(asked);
       if (first && wide.matches && !panel.hidden) openArticle(first.slug, first.ranges);
+      else if (wide.matches && !panel.hidden && reply.asked) openOwner();
       else if (wide.matches) closeArticle();
     } catch (problem) {
       stage.remove();
@@ -242,7 +252,7 @@
     const response = await fetch(url("api/chat"), {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: question, conversation }),
+      body: JSON.stringify({ message: question, conversation, desk }),
       signal: AbortSignal.timeout(130_000),
     });
     if (!response.ok) {
@@ -265,7 +275,7 @@
         const data = lines.find((line) => line.startsWith("data: "));
         if (!name || !data) continue;
         const payload = JSON.parse(data.slice(6));
-        if (name === "event: reading") onReading(payload.articles);
+        if (name === "event: reading") onReading(payload);
         if (name === "event: answer") return payload;
       }
     }
@@ -286,7 +296,8 @@
     if (reply.outcome === "refusal") {
       bubble(...reply.parts.map((part) => el("p", {}, part.text)),
         el("p", {}, "The front desk can look at it. Leave your email and they get your question."),
-        ticketForm(question, reply));
+        ticketForm(question, reply),
+        ownerButton(reply));
       return null;
     }
     const used = new Map(reply.sources.map((source) => [source.n, []]));
@@ -295,10 +306,13 @@
     node.append(el("ol", { className: "sources" }, ...reply.sources.map((source) => {
       const button = articleButton(source.title, source.slug, used.get(source.n));
       button.prepend(el("b", {}, String(source.n)));
+      if (source.answered) button.lastChild.append(el("small", {}, `Answered by the practice, ${longDate(source.answered)}`));
       return el("li", {}, button);
     })));
     if (reply.outcome === "partial") {
       node.append(el("p", {}, "The front desk can answer the rest. Leave your email with the question."), ticketForm(question, reply));
+      const owner = ownerButton(reply);
+      if (owner) node.append(owner);
     }
     if (reply.sources.some((source) => source.slug === "book-an-appointment")) {
       node.append(el("button", { type: "button", className: "book", onclick: (event) => appointment(event.currentTarget) }, "Request an appointment"));
@@ -450,7 +464,7 @@
     const mine = ++articleRequest;
     let data;
     try {
-      const response = await fetch(url(`api/articles/${encodeURIComponent(slug)}`));
+      const response = await fetch(url(`api/articles/${encodeURIComponent(slug)}`), { headers: deskHeader() });
       if (!response.ok) throw new Error(String(response.status));
       data = await response.json();
     } catch {
@@ -472,22 +486,27 @@
     const title = el("h2", { tabIndex: -1 }, data.title);
     const scroll = el("div", { className: "scroll", tabIndex: 0, role: "region", label: "Page text" },
       title,
+      data.answered ? el("p", { className: "note" }, `Written by the practice on ${longDate(data.answered)}.`) : null,
       marked.length ? el("p", { className: "note" }, `The answer used the marked sentence${marked.length === 1 ? "" : "s"}.`) : null,
       body,
-      el("p", { className: "own" }, el("a", { href: url(`help/${slug}`), target: "_blank", rel: "noopener" }, "Open this page on its own")));
-    page.replaceChildren(
-      el("header", {}, iconButton("Close the page", wide.matches ? CLOSE : BACK, closeArticle), el("p", {}, data.category)),
-      scroll);
-    page.setAttribute("aria-label", data.title);
-    page.hidden = false;
-    panel.classList.add("with-article");
-    cover();
+      data.answered ? null : el("p", { className: "own" }, el("a", { href: url(`help/${slug}`), target: "_blank", rel: "noopener" }, "Open this page on its own")));
+    fillPage(data.title, data.category, "Close the page", scroll);
     if (from) title.focus({ preventScroll: true });
     const target = sentences.find((span) => within(span, main));
     const aim = () => { if (target) scroll.scrollTop = Math.max(0, target.offsetTop - scroll.clientHeight * 0.4); };
     aim();
     // The column is still growing to its full width, and the lines break differently until it is there.
     panel.addEventListener("transitionend", aim, { once: true });
+  }
+
+  function fillPage(name, kind, closeLabel, content) {
+    page.replaceChildren(
+      el("header", {}, iconButton(closeLabel, wide.matches ? CLOSE : BACK, closeArticle), el("p", {}, kind)),
+      content);
+    page.setAttribute("aria-label", name);
+    page.hidden = false;
+    panel.classList.add("with-article");
+    cover();
   }
 
   function closeArticle() {
@@ -502,18 +521,129 @@
     articleOpener = null;
   }
 
+  // ---------------------------------------------------------------- the owner's side: answering what the pages did not
+
+  const deskHeader = () => (desk ? { "x-desk": desk } : {});
+  const longDate = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  function useDesk(id) {
+    if (desk !== (id || null)) drafts.clear(); // another list numbers its questions from 1 again
+    desk = id || null;
+    ownerBar.hidden = !desk;
+  }
+
+  function ownerButton(reply) {
+    if (!reply.asked) return null;
+    return el("div", { className: "as-owner" },
+      el("p", {}, "This is a demo, so you can also play the owner. Write the answer once and the chat gives it to the next patient."),
+      el("button", { type: "button", onclick: (event) => openOwner(event.currentTarget) }, "Answer it as the owner"));
+  }
+
+  async function openOwner(from) {
+    if (from && !page.contains(from)) articleOpener = from;
+    if (panel.hidden) open(from);
+    const mine = ++articleRequest;
+    let questions;
+    try {
+      const response = await fetch(url("api/desk"), { headers: deskHeader() });
+      if (!response.ok) throw new Error(String(response.status));
+      ({ questions } = await response.json());
+    } catch {
+      if (mine !== articleRequest) return;
+      bubble(el("p", {}, "The owner’s side could not be loaded. Try again."));
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+    if (mine !== articleRequest || panel.hidden) return;
+    const newest = [...questions].reverse();
+    const title = el("h2", { tabIndex: -1 }, "Owner’s side");
+    fillPage("Owner’s side", "What the practice sees", "Close the owner’s side",
+      el("div", { className: "scroll owner", tabIndex: 0, role: "region", label: "Questions for the owner" },
+        title,
+        el("p", { className: "note" }, "In this demo you play both sides. In a real practice only the owner sees this, after signing in."),
+        ...newest.filter((q) => !q.answer).map(questionCard),
+        ...newest.filter((q) => q.answer).map(questionCard),
+        questions.length ? null : el("p", { className: "empty" }, "No questions here. Ask the chat something the patient pages do not cover, for example whether the practice repairs dentures."),
+        el("p", { className: "note" }, "Only you see this list. It is erased 30 minutes after you last use it.")));
+    if (from) title.focus({ preventScroll: true });
+  }
+
+  function questionCard(item) {
+    const draft = drafts.get(item.id) || item;
+    const question = el("textarea", { rows: 2, value: draft.question });
+    const answer = el("textarea", { rows: 4, value: draft.answer });
+    const wrong = el("p", { className: "wrong", role: "alert" });
+    const publish = el("button", { type: "submit" }, item.answer ? "Save the change" : "Publish the answer");
+    const card = el("form", {
+      className: "case",
+      oninput: () => drafts.set(item.id, { question: question.value, answer: answer.value }),
+      onsubmit: async (event) => {
+        event.preventDefault();
+        wrong.textContent = "";
+        publish.disabled = true;
+        try {
+          const saved = await saveAnswer(item.id, question.value, answer.value);
+          drafts.delete(item.id);
+          const fresher = questionCard(saved);
+          card.replaceWith(fresher);
+          fresher.querySelector(".next").focus({ preventScroll: true });
+          fresher.scrollIntoView({ block: "nearest", behavior: glide() });
+        } catch (error) {
+          wrong.textContent = error.message;
+          publish.disabled = false;
+        }
+      },
+    },
+    item.answer ? el("p", { className: "stamp" }, "Published") : null,
+    el("h3", {}, item.answer ? "The chat knows this now" : "A patient is waiting for this"),
+    item.before ? el("p", { className: "earlier" }, `Asked before it: ${item.before}`) : null,
+    el("label", {}, "Question", question),
+    el("p", { className: "hint" }, "Patients see it as the title of your answer. Take out names and other personal details."),
+    el("label", {}, "Your answer", answer),
+    wrong,
+    el("div", { className: "acts" },
+      item.answer ? el("button", { type: "button", className: "next", onclick: () => askAsNext(item.question) }, "Ask it as the next patient") : null,
+      publish));
+    return card;
+  }
+
+  async function saveAnswer(id, question, answer) {
+    let response, data;
+    try {
+      response = await fetch(url("api/desk"), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ desk: desk || "", id, question, answer }),
+      });
+      data = await response.json();
+    } catch {
+      throw new Error("The answer was not saved. Check your connection and publish it again.");
+    }
+    if (!response.ok) throw new Error(data.message);
+    return data;
+  }
+
+  // A new conversation: the next patient has not seen what this one asked.
+  function askAsNext(question) {
+    if (waiting) return;
+    restart();
+    if (!mouse.matches) log.focus({ preventScroll: true }); // the keyboard would cover the answer
+    ask(question);
+  }
+
   // ---------------------------------------------------------------- keeping the chat over a reload
 
   function save() {
     try {
-      sessionStorage.setItem(STORE, JSON.stringify({ conversation, messages: messages.slice(-20) }));
+      sessionStorage.setItem(STORE, JSON.stringify({ conversation, desk, messages: messages.slice(-20) }));
     } catch { /* storage is switched off: the chat works, it only does not survive a reload */ }
   }
 
   function restore() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE));
-      if (!saved || !saved.messages.length) return;
+      if (!saved) return;
+      useDesk(saved.desk);
       ({ conversation, messages } = saved);
       for (const { question, reply } of messages) {
         log.append(el("p", { className: "asked" }, question));

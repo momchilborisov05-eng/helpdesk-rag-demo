@@ -9,6 +9,7 @@ import json
 import logging
 import time
 from collections.abc import AsyncIterator
+from dataclasses import asdict
 from pathlib import Path
 from string import Template
 
@@ -19,11 +20,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from starlette.requests import ClientDisconnect
 
-from .answer import Answerer, Reply, Turn, refusal
+from .answer import Answerer, Reply, Turn, card, refusal
 from .articles import CATEGORY_ORDER, Article, load_articles, render_html
 from .config import Settings
 from .conversations import Conversations
 from .limits import Budget, VisitorLimiter, visitor_key
+from .owner import Desks, one_line, plain_answer
 from .retrieval import Hit, Retriever
 from .text import content_stems, is_greeting, is_other_script
 
@@ -31,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 RESULTS = ROOT / "eval" / "results" / "latest.json"
 MAX_MESSAGE = 500
+MAX_ANSWER = 600
 MAX_BODY = 8_192
 BODY_SECONDS = 10.0
 QUEUE_SECONDS = 20.0
@@ -46,6 +49,8 @@ HEADERS = {
     "strict-transport-security": "max-age=31536000",
     "x-robots-tag": "noindex",
 }
+
+NOT_STORED = {"cache-control": "no-store"}
 
 log = logging.getLogger("helpdesk")
 
@@ -73,6 +78,14 @@ class HeadersMiddleware:
 class ChatRequest(BaseModel):
     message: str
     conversation: str | None = None
+    desk: str | None = None  # the visitor's list of questions that the pages could not answer
+
+
+class OwnerAnswer(BaseModel):
+    desk: str
+    id: int
+    question: str
+    answer: str
 
 
 def problem(status: int, code: str, message: str, retry_after: int = 0) -> JSONResponse:
@@ -80,22 +93,47 @@ def problem(status: int, code: str, message: str, retry_after: int = 0) -> JSONR
     return JSONResponse({"error": code, "message": message, "retry_after": retry_after}, status, headers)
 
 
-async def read_chat_request(request: Request) -> ChatRequest | JSONResponse:
+async def read_json(request: Request, model: type[BaseModel], what: str, limit: int) -> BaseModel | JSONResponse:
+    """The body as ``model``, or the problem to answer with. Reads no more than it accepts and does not wait long."""
+    unreadable = f"The {what} could not be read."
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        return problem(415, "bad_request", unreadable)
     body = b""
     try:
         async with asyncio.timeout(BODY_SECONDS):
             async for chunk in request.stream():
                 body += chunk
                 if len(body) > MAX_BODY:
-                    return problem(413, "too_long", f"Please keep the question under {MAX_MESSAGE} characters.")
+                    return problem(413, "too_long", f"Please keep the {what} under {limit} characters.")
     except TimeoutError:
-        return problem(408, "too_slow", "The question did not arrive in time. Please send it again.")
+        return problem(408, "too_slow", f"The {what} did not arrive in time. Please send it again.")
     except ClientDisconnect:
-        return problem(400, "bad_request", "The question could not be read.")
+        return problem(400, "bad_request", unreadable)
     try:
-        data = ChatRequest.model_validate_json(body)
+        return model.model_validate_json(body)
     except ValidationError:
-        return problem(400, "bad_request", "The question could not be read.")
+        return problem(400, "bad_request", unreadable)
+
+
+async def read_owner_answer(request: Request) -> OwnerAnswer | JSONResponse:
+    data = await read_json(request, OwnerAnswer, "answer", MAX_ANSWER)
+    if isinstance(data, JSONResponse):
+        return data
+    data.question, data.answer = one_line(data.question), plain_answer(data.answer)
+    for text, what, limit in (data.question, "question", MAX_MESSAGE), (data.answer, "answer", MAX_ANSWER):
+        if not text:
+            return problem(400, "empty", f"Please write the {what}.")
+        if len(text) > limit:
+            return problem(413, "too_long", f"Please keep the {what} under {limit} characters.")
+        if is_other_script(text):
+            return problem(400, "language", f"Please write the {what} in English. This demo works in English only.")
+    return data
+
+
+async def read_chat_request(request: Request) -> ChatRequest | JSONResponse:
+    data = await read_json(request, ChatRequest, "question", MAX_MESSAGE)
+    if isinstance(data, JSONResponse):
+        return data
     data.message = data.message.replace("\x00", "").strip()
     if not data.message:
         return problem(400, "empty", "Please type a question.")
@@ -144,10 +182,6 @@ def sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def card(article: Article) -> dict:
-    return {"slug": article.slug, "title": article.title}
-
-
 def article_index(articles: list[Article]) -> str:
     """The table of contents of the patient pages, as HTML for the home page."""
     out = []
@@ -193,6 +227,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     answerer = Answerer(client, budget, model=settings.model, effort=settings.effort)
     limiter = VisitorLimiter(settings.per_minute, settings.per_day)
     conversations = Conversations()
+    desks = Desks()
     slots = asyncio.Semaphore(settings.concurrent_calls)
     running: set[asyncio.Task] = set()
     home = Template((WEB / "index.html").read_text(encoding="utf-8")).substitute(
@@ -203,6 +238,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         while True:
             await asyncio.sleep(SWEEP_SECONDS)
             conversations.expire()
+            desks.expire()
             limiter.expire()
 
     @contextlib.asynccontextmanager
@@ -215,6 +251,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                   lifespan=lifespan)
     app.add_middleware(HeadersMiddleware)
     app.state.budget, app.state.conversations, app.state.limiter = budget, conversations, limiter
+    app.state.desks = desks
 
     async def ask_model(question: str, history: list[Turn], hits: list[Hit]) -> Reply:
         try:
@@ -230,29 +267,36 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         finally:
             slots.release()
 
-    async def answer_events(question: str, conversation: str | None, visit: Visit) -> AsyncIterator[str]:
+    async def answer_events(data: ChatRequest, visit: Visit) -> AsyncIterator[str]:
         started = time.monotonic()
-        conversation, history = conversations.get(conversation)
+        question, desk, asked = data.message, data.desk, None
+        conversation, history = conversations.get(data.conversation)
         hits: list[Hit] = []
         if is_greeting(question):
             reply = Reply("hello")
         elif is_other_script(question):
             reply = Reply("language")
         else:
-            hits = retriever.search(question, previous=last_topic(history))
+            pages = retriever.search(question, previous=last_topic(history))
+            understood = pages or content_stems(question, drop_question_noise=True)
+            # The search over the pages stays as it was tested. What the owner wrote is added after its results.
+            written = desks.answers(desk) if understood else []
+            hits = [*pages, *(Hit(a, "", 0.0) for a in written)]
             if hits:
-                yield sse("reading", {"articles": [card(h.article) for h in hits]})
+                yield sse("reading", {"articles": [card(h.article) for h in pages], "answers": len(written)})
                 # The call runs as its own task: when a visitor closes the tab it still ends and its cost is counted.
                 task = visit.model_call = asyncio.create_task(ask_model(question, history, hits))
                 running.add(task)
                 task.add_done_callback(running.discard)
                 reply = await asyncio.shield(task)
-            elif content_stems(question, drop_question_noise=True):
+            elif understood:
                 reply = refusal("no_matching_words")
             else:
                 reply = Reply("unclear")
         if reply.outcome in ("answer", "partial", "refusal"):
             conversations.add(conversation, Turn(question, reply.text))
+        if reply.outcome in ("partial", "refusal"):
+            desk, asked = desks.ask(desk, question, before=history[-1].question if history else "")
         log.info("chat outcome=%s reason=%s ms=%d in=%d out=%d usd=%.4f today=%.2f model=%s", reply.outcome,
                  reply.reason or "-", (time.monotonic() - started) * 1000, reply.tokens_in, reply.tokens_out,
                  reply.cost_usd, budget.spent_today, reply.model or "-")
@@ -263,14 +307,14 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             "sources": reply.sources,
             "closest": [card(h.article) for h in hits[:3]],
             "conversation": conversation,
+            "desk": desk,
+            "asked": asked,
             "model": reply.model,
             "usd": round(reply.cost_usd, 5),
         })
 
     @app.post("/api/chat")
     async def chat(request: Request):
-        if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
-            return problem(415, "bad_request", "The question could not be read.")
         peer = request.client.host if request.client else ""
         # A proxy may send the header more than once; the list is read in order, like one joined header.
         forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
@@ -286,17 +330,36 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             if wait:
                 return problem(429, "too_many", "That was a lot of questions. This demo limits each visitor.", wait)
             answering = True
-            return AnswerStream(answer_events(data.message, data.conversation, visit), visit)
+            return AnswerStream(answer_events(data, visit), visit)
         finally:
             if not answering:
                 visit.end()
 
     @app.get("/api/articles/{slug}")
-    async def article_json(slug: str):
+    async def article_json(slug: str, request: Request):
         a = by_slug.get(slug)
+        if a is None:  # an answer of the owner opens only for the visitor whose list it is on
+            a = next((x for x in desks.answers(request.headers.get("x-desk")) if x.slug == slug), None)
         if a is None:
             return problem(404, "not_found", "There is no such patient page.")
-        return {**card(a), "category": a.category, "html": render_html(a.body)}
+        return JSONResponse({**card(a), "category": a.category, "html": render_html(a.body)},
+                            headers=NOT_STORED if a.answered else None)
+
+    @app.get("/api/desk")
+    async def desk_questions(request: Request):
+        """The id comes in a header, so it does not end up in an access log the way an address would."""
+        found = desks.questions(request.headers.get("x-desk"))
+        return JSONResponse({"questions": [asdict(q) for q in found]}, headers=NOT_STORED)
+
+    @app.post("/api/desk")
+    async def desk_answer(request: Request):
+        data = await read_owner_answer(request)
+        if isinstance(data, JSONResponse):
+            return data
+        saved = desks.answer(data.desk, data.id, data.question, data.answer)
+        if saved is None:
+            return problem(404, "gone", "This question was erased. The demo keeps questions for 30 minutes.")
+        return JSONResponse(asdict(saved), headers=NOT_STORED)
 
     @app.get("/api/info")
     async def info():
