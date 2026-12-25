@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Questions from your chat</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/owner.css">
+  <script src="/static/owner.js" defer></script>
+</head>
+<body>
+  <main id="door" class="door" hidden>
+    <h1>Questions from your chat</h1>
+    <p>Sign in to see what customers asked and your pages do not answer yet.</p>
+    <form id="sign-in" novalidate>
+      <input type="text" name="username" value="owner" autocomplete="username" hidden>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" maxlength="200" aria-describedby="door-note">
+      <p id="door-note" class="wrong" role="alert"></p>
+      <button class="main">Sign in</button>
+    </form>
+  </main>
+
+  <div id="desk" hidden>
+    <header>
+      <p id="company"></p>
+      <button id="sign-out" class="quiet">Sign out</button>
+    </header>
+    <main>
+      <h1 id="count" tabindex="-1"></h1>
+      <p id="mail"></p>
+      <p id="news" class="news" role="status"></p>
+      <section id="waiting" aria-labelledby="count"></section>
+      <section aria-labelledby="answered-title">
+        <h2 id="answered-title">Answered by you</h2>
+        <p id="none-answered">Your answers will be listed here. You can change them or take them back at any time.</p>
+        <div id="answered"></div>
+      </section>
+    </main>
+  </div>
+
+  <noscript><p class="door">This page needs JavaScript.</p></noscript>
+</body>
+</html>

@@ -37,7 +37,7 @@ svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColo
 /* Phone: the chat fills the screen and a patient page slides over it. */
 .panel { inset: 0; display: flex; background: var(--sheet); overflow: hidden; height: 100dvh; }
 .chat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-header { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 18px; background: var(--ink); color: #fff; }
+header { display: flex; align-items: center; gap: 6px; padding: 12px 10px 12px 18px; background: var(--bar, var(--ink)); color: #fff; }
 header > div { flex: 1; min-width: 0; }
 header h2 { font: 760 28px/1 var(--head); }
 header p { font-size: 13px; line-height: 1.35; margin-top: 3px; }
@@ -90,6 +90,10 @@ header .icon:hover, header .plain:hover { background: rgb(255 255 255 / .14); }
 .ticket-form button, .booking button[type="submit"] { background: var(--rose); color: #fff; font-weight: 650; padding: 0 18px; height: 46px; border-radius: 999px; }
 .ticket-form button:hover, .booking button[type="submit"]:hover { background: var(--rose-dark); }
 .ticket-form p, .ticket > p { font-size: 14px; color: var(--soft); margin-top: 8px; }
+.ticket-form .lead { font-size: 16px; color: var(--ink); margin: 0 0 8px; }
+.ticket-form .wrong { font-size: 15px; font-weight: 600; color: var(--rose-dark); }
+.ticket-form .wrong:empty { margin: 0; }
+.ticket-form button:disabled { opacity: .6; cursor: default; }
 .ticket { position: relative; background: #fff; border: 1.5px solid var(--ink); border-radius: 10px; padding: 16px; }
 .ticket h3 { font: 760 24px/1 var(--head); max-width: 70%; }
 .ticket .stamp, .case .stamp { position: absolute; top: 14px; right: 14px; margin: 0; border: 2px solid var(--rose); color: var(--rose-dark); font: 760 19px/1 var(--head); padding: 4px 7px; border-radius: 4px; transform: rotate(4deg); }
@@ -176,6 +180,12 @@ header .plain:disabled { opacity: .55; cursor: default; background: none; }
   .article header .icon:hover { background: var(--paper); }
   .article header :focus-visible { outline-color: var(--rose); }
 }
+
+/* A company's chat is a page of its own, also inside a frame: it fills the window at every size. */
+:host([data-full]) .panel {
+  inset: 0; width: auto; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; transition: none;
+}
+:host([data-full]) .panel:not(.with-article) .chat { flex: 0 1 720px; margin-inline: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   *, .panel { animation: none !important; transition: none !important; }

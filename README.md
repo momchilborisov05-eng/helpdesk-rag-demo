@@ -77,8 +77,15 @@ it does not show the change at work: the model gave a citation for every sentenc
 - The GitHub workflow built the Docker image and tested it, and the app runs on Azure from that image. The public page
   loaded in Chrome without errors.
 
+- The chat of a company (see [Adapt it to a real business](#adapt-it-to-a-real-business)) was tried in Chrome on one
+  computer, with a made-up shop, a stand-in for the model and a local mailbox: the button on a page at another address,
+  the email with new questions, the owner's sign-in, an answer that was still there after a restart, and screens 390 and
+  320 pixels wide.
+
 ### What has not been checked
 
+- The chat of a company on a real website: over HTTPS, in the container, with a real mail server, on a real phone, in
+  Safari or Firefox.
 - Leaving out a sentence without a citation, on the real model. It was added after the run above and checked with
   scripted responses. Run through the new check, none of the 43 answers the two runs showed (32 test, 11 development)
   changes. The 2 replies that were thrown away were not kept, so whether they would now be shown is not known. In the
@@ -173,6 +180,9 @@ memory of one process, so the app must run as a single copy.
 
 ## What is kept
 
+This is about the demo. A client's chat also keeps questions, answers and email addresses on disk: see the end of
+[docs/client-setup.md](docs/client-setup.md).
+
 - **In the memory of the server:** the last turns of a chat for about 30 minutes, for follow-up questions, and the network
   address of a visitor for a day, to count questions. Also the visitor's list of questions the pages did not cover and
   the answers written as the owner, for about 30 minutes after the last use. A restart deletes all of it.
@@ -235,14 +245,44 @@ The script expects an existing Container Apps environment (`-EnvironmentGroup` a
 To remove the demo, revoke its key in Claude Console, delete the resource group, and then run
 `az keyvault purge --name <vault>`. Without the last step Azure keeps the deleted vault, with the key in it, for 7 days.
 
-## Adapt it to a real practice
+## Turn existing pages into articles
 
-Replace the Markdown files in `content/articles`, the term list in `helpdesk/text.py`, the practice's name in the
-instructions in `helpdesk/answer.py`, and the floor plan and its questions in `web/index.html`. The chat is one script
-tag, and it talks to the server that serves the script. Still to add for a real practice: permission for the practice's
-own domain to call the server (CORS), a place where questions and appointment requests arrive, and a new test set
-written from the practice's own pages. The owner's list needs a sign-in, storage that survives a restart, one list for
-the whole practice in place of one per visitor, and a notice to patients that questions without an answer are kept.
+`importer` reads web pages, Word files (.docx) and PDF files with selectable text, and writes them as articles:
+
+```
+.venv/Scripts/pip install -r requirements-import.txt
+.venv/Scripts/python -m importer prices.pdf policy.docx https://example.com/faq --out drafts --category "Treatments"
+```
+
+It runs on the developer's computer and is not part of the chat or its container. It uses no AI model, so it cannot
+reword anything: headings, lists and tables are rebuilt from the layout. After each file it compares the numbers in the
+source with the numbers in the article and lists the ones that are missing, so a lost price is noticed. It never
+overwrites a file. A person still reads every article before the chat answers from it.
+
+What it does not read: scans, text inside pictures, files with a password, old .doc files, and pages that a browser
+builds with JavaScript. It says so when it meets one. A PDF with two columns of text comes out mixed, with a warning.
+
+What it leaves out, with a warning: crossed-out text on web pages and in Word, such as an old price, text around the
+main part of a web page, hidden text, headers, footers and footnotes in Word, and lines that repeat on every page of a
+PDF. What it keeps, with a warning: hidden parts of a web page, because they are usually answers that open with a
+click, and crossed-out text in a PDF, because there the line is only a drawing.
+
+Checked on 2026-12-25: the 24 articles of this demo were turned into web pages, into PDF files from Edge and Word, and
+into Word files saved by Word, and read back. All came back with the same title and text, except for bold type, which is
+not kept. Files from a real practice have not been tried yet.
+
+## Adapt it to a real business
+
+`HELPDESK_BUSINESS=client/business.toml` turns the demo into the chat of one company. The file names the company, its
+pages, the websites that may show the chat and the mailbox for new questions; `business.example.toml` explains each
+setting. The company then gets a chat button for its own website with one script tag, a page with a password where it
+answers what its pages do not, answers that survive a restart, and an email when new questions wait. The demo's home
+page, results page and booking form are switched off. [docs/client-setup.md](docs/client-setup.md) goes through it step
+by step.
+
+Still to do for each company: check its pages after import, write a new test set from them, and look at the word list in
+`helpdesk/text.py`, which is written for this practice.
+
 Before patients type health details into it, check what the health data rules that apply to the practice (in the US,
 HIPAA) require of a chat that sends their messages to an outside service.
 

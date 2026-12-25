@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+from .business import Business, load_business
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,7 @@ class Settings:
     per_day: int = 20
     concurrent_calls: int = 3
     trusted_proxy_hops: int = 0  # 1 on Azure Container Apps, where one proxy stands in front of the app
+    business: Business | None = None  # without one the app is the public demo
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -28,4 +32,5 @@ class Settings:
             per_minute=int(env.get("HELPDESK_PER_MINUTE", cls.per_minute)),
             per_day=int(env.get("HELPDESK_PER_DAY", cls.per_day)),
             trusted_proxy_hops=int(env.get("TRUSTED_PROXY_HOPS", cls.trusted_proxy_hops)),
+            business=load_business(Path(env["HELPDESK_BUSINESS"]), env) if env.get("HELPDESK_BUSINESS") else None,
         )

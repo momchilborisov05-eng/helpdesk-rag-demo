@@ -1,4 +1,4 @@
-"""The web app: the demo practice page, its patient pages and the chat endpoint."""
+"""The web app: the chat endpoint, with the demo practice around it or with the page of a company's owner."""
 
 from __future__ import annotations
 
@@ -17,27 +17,30 @@ import anthropic
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ValidationError
-from starlette.requests import ClientDisconnect
+from pydantic import BaseModel
 
 from .answer import Answerer, Reply, Turn, card, refusal
 from .articles import CATEGORY_ORDER, Article, load_articles, render_html
+from .book import AnswerBook
 from .config import Settings
 from .conversations import Conversations
+from .embed import add_embed
 from .limits import Budget, VisitorLimiter, visitor_key
-from .owner import Desks, one_line, plain_answer
+from .mail import Postman
+from .office import add_office
+from .owner import Desks
 from .retrieval import Hit, Retriever
 from .text import content_stems, is_greeting, is_other_script
+from .voice import DEMO, voice_of
+from .wire import MAX_MESSAGE, NOT_STORED, problem, read_json, read_owner_answer
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 RESULTS = ROOT / "eval" / "results" / "latest.json"
-MAX_MESSAGE = 500
-MAX_ANSWER = 600
-MAX_BODY = 8_192
-BODY_SECONDS = 10.0
 QUEUE_SECONDS = 20.0
 SWEEP_SECONDS = 60.0
+TOO_MANY = ("That was a lot of questions. This demo limits each visitor.",
+            "That was a lot of questions. Please try again later.")
 
 HEADERS = {
     "content-security-policy": (
@@ -49,8 +52,6 @@ HEADERS = {
     "strict-transport-security": "max-age=31536000",
     "x-robots-tag": "noindex",
 }
-
-NOT_STORED = {"cache-control": "no-store"}
 
 log = logging.getLogger("helpdesk")
 
@@ -86,48 +87,6 @@ class OwnerAnswer(BaseModel):
     id: int
     question: str
     answer: str
-
-
-def problem(status: int, code: str, message: str, retry_after: int = 0) -> JSONResponse:
-    headers = {"retry-after": str(retry_after)} if retry_after else None
-    return JSONResponse({"error": code, "message": message, "retry_after": retry_after}, status, headers)
-
-
-async def read_json(request: Request, model: type[BaseModel], what: str, limit: int) -> BaseModel | JSONResponse:
-    """The body as ``model``, or the problem to answer with. Reads no more than it accepts and does not wait long."""
-    unreadable = f"The {what} could not be read."
-    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
-        return problem(415, "bad_request", unreadable)
-    body = b""
-    try:
-        async with asyncio.timeout(BODY_SECONDS):
-            async for chunk in request.stream():
-                body += chunk
-                if len(body) > MAX_BODY:
-                    return problem(413, "too_long", f"Please keep the {what} under {limit} characters.")
-    except TimeoutError:
-        return problem(408, "too_slow", f"The {what} did not arrive in time. Please send it again.")
-    except ClientDisconnect:
-        return problem(400, "bad_request", unreadable)
-    try:
-        return model.model_validate_json(body)
-    except ValidationError:
-        return problem(400, "bad_request", unreadable)
-
-
-async def read_owner_answer(request: Request) -> OwnerAnswer | JSONResponse:
-    data = await read_json(request, OwnerAnswer, "answer", MAX_ANSWER)
-    if isinstance(data, JSONResponse):
-        return data
-    data.question, data.answer = one_line(data.question), plain_answer(data.answer)
-    for text, what, limit in (data.question, "question", MAX_MESSAGE), (data.answer, "answer", MAX_ANSWER):
-        if not text:
-            return problem(400, "empty", f"Please write the {what}.")
-        if len(text) > limit:
-            return problem(413, "too_long", f"Please keep the {what} under {limit} characters.")
-        if is_other_script(text):
-            return problem(400, "language", f"Please write the {what} in English. This demo works in English only.")
-    return data
 
 
 async def read_chat_request(request: Request) -> ChatRequest | JSONResponse:
@@ -220,19 +179,24 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     settings = settings or Settings.from_env()
     if client is None and settings.live:
         client = anthropic.AsyncAnthropic(timeout=45.0, max_retries=0)
-    articles = load_articles()
+    business = settings.business
+    articles = load_articles(business.articles, any_category=True) if business else load_articles()
     by_slug = {a.slug: a for a in articles}
     retriever = Retriever(articles)
     budget = Budget(settings.daily_budget_usd)
-    answerer = Answerer(client, budget, model=settings.model, effort=settings.effort)
+    voice = voice_of(business.name, business.about) if business else DEMO
+    answerer = Answerer(client, budget, model=settings.model, effort=settings.effort, voice=voice)
     limiter = VisitorLimiter(settings.per_minute, settings.per_day)
     conversations = Conversations()
     desks = Desks()
+    # A company has one lasting list for everybody instead of a list for each visitor.
+    book = AnswerBook(business.data / "answers.db", category=f"Answered by {business.name}") if business else None
+    postman = Postman(book, business.mail, company=business.name, address=business.address) \
+        if business and business.mail else None
     slots = asyncio.Semaphore(settings.concurrent_calls)
     running: set[asyncio.Task] = set()
-    home = Template((WEB / "index.html").read_text(encoding="utf-8")).substitute(
-        article_index=article_index(articles))
-    article_page = Template((WEB / "article.html").read_text(encoding="utf-8"))
+
+    logins = VisitorLimiter(5, 50)  # tries at the owner's password, counted apart from the questions
 
     async def sweep() -> None:
         while True:
@@ -240,18 +204,30 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             conversations.expire()
             desks.expire()
             limiter.expire()
+            if book:
+                book.expire()
+                logins.expire()
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI):
-        task = asyncio.create_task(sweep())
+        tasks = [asyncio.create_task(sweep()), *([asyncio.create_task(postman.work())] if postman else [])]
         yield
-        task.cancel()
+        for task in tasks:
+            task.cancel()
+        if book:
+            book.close()
 
-    app = FastAPI(title="Ollander Dental Studio front desk demo", docs_url=None, redoc_url=None, openapi_url=None,
-                  lifespan=lifespan)
+    app = FastAPI(title=f"{business.name if business else 'Ollander Dental Studio'} front desk", docs_url=None,
+                  redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.add_middleware(HeadersMiddleware)
     app.state.budget, app.state.conversations, app.state.limiter = budget, conversations, limiter
-    app.state.desks = desks
+    app.state.desks, app.state.book, app.state.logins = desks, book, logins
+
+    def visitor_of(request: Request) -> str:
+        peer = request.client.host if request.client else ""
+        # A proxy may send the header more than once; the list is read in order, like one joined header.
+        forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
+        return visitor_key(peer, forwarded, settings.trusted_proxy_hops)
 
     async def ask_model(question: str, history: list[Turn], hits: list[Hit]) -> Reply:
         try:
@@ -269,7 +245,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     async def answer_events(data: ChatRequest, visit: Visit) -> AsyncIterator[str]:
         started = time.monotonic()
-        question, desk, asked = data.message, data.desk, None
+        question, desk, asked = data.message, None if book else data.desk, None
         conversation, history = conversations.get(data.conversation)
         hits: list[Hit] = []
         if is_greeting(question):
@@ -280,7 +256,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
             pages = retriever.search(question, previous=last_topic(history))
             understood = pages or content_stems(question, drop_question_noise=True)
             # The search over the pages stays as it was tested. What the owner wrote is added after its results.
-            written = desks.answers(desk) if understood else []
+            written = [] if not understood else book.answers(question) if book else desks.answers(desk)
             hits = [*pages, *(Hit(a, "", 0.0) for a in written)]
             if hits:
                 yield sse("reading", {"articles": [card(h.article) for h in pages], "answers": len(written)})
@@ -290,13 +266,17 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                 task.add_done_callback(running.discard)
                 reply = await asyncio.shield(task)
             elif understood:
-                reply = refusal("no_matching_words")
+                reply = refusal("no_matching_words", voice.missing)
             else:
                 reply = Reply("unclear")
         if reply.outcome in ("answer", "partial", "refusal"):
             conversations.add(conversation, Turn(question, reply.text))
         if reply.outcome in ("partial", "refusal"):
-            desk, asked = desks.ask(desk, question, before=history[-1].question if history else "")
+            before = history[-1].question if history else ""
+            if book:
+                asked = book.ask(question, before=before)
+            else:
+                desk, asked = desks.ask(desk, question, before=before)
         log.info("chat outcome=%s reason=%s ms=%d in=%d out=%d usd=%.4f today=%.2f model=%s", reply.outcome,
                  reply.reason or "-", (time.monotonic() - started) * 1000, reply.tokens_in, reply.tokens_out,
                  reply.cost_usd, budget.spent_today, reply.model or "-")
@@ -315,10 +295,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     @app.post("/api/chat")
     async def chat(request: Request):
-        peer = request.client.host if request.client else ""
-        # A proxy may send the header more than once; the list is read in order, like one joined header.
-        forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
-        visitor = visitor_key(peer, forwarded, settings.trusted_proxy_hops)
+        visitor = visitor_of(request)
         if not limiter.enter(visitor):
             return problem(429, "one_at_a_time", "Your last question is still being answered.", 5)
         visit, answering = Visit(limiter, visitor), False
@@ -328,7 +305,7 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                 return data
             wait = limiter.take(visitor)
             if wait:
-                return problem(429, "too_many", "That was a lot of questions. This demo limits each visitor.", wait)
+                return problem(429, "too_many", TOO_MANY[bool(business)], wait)
             answering = True
             return AnswerStream(answer_events(data, visit), visit)
         finally:
@@ -338,12 +315,33 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
     @app.get("/api/articles/{slug}")
     async def article_json(slug: str, request: Request):
         a = by_slug.get(slug)
-        if a is None:  # an answer of the owner opens only for the visitor whose list it is on
+        if a is None and book:
+            a = book.article(slug)
+        elif a is None:  # an answer of the owner opens only for the visitor whose list it is on
             a = next((x for x in desks.answers(request.headers.get("x-desk")) if x.slug == slug), None)
         if a is None:
-            return problem(404, "not_found", "There is no such patient page.")
+            return problem(404, "not_found", "There is no such page." if business else "There is no such patient page.")
         return JSONResponse({**card(a), "category": a.category, "html": render_html(a.body)},
                             headers=NOT_STORED if a.answered else None)
+
+    @app.get("/api/info")
+    async def info():
+        return {"live": answerer.available, "model": settings.model, "articles": len(articles),
+                "per_minute": settings.per_minute, "per_day": settings.per_day}
+
+    @app.api_route("/healthz", methods=["GET", "HEAD"])
+    async def healthz():
+        return {"ok": True}
+
+    app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
+    if business:
+        add_office(app, business, book, visitor_of, logins, lambda: postman.state if postman else "off")
+        add_embed(app, business, HEADERS["content-security-policy"])
+        return app
+
+    home = Template((WEB / "index.html").read_text(encoding="utf-8")).substitute(
+        article_index=article_index(articles))
+    article_page = Template((WEB / "article.html").read_text(encoding="utf-8"))
 
     @app.get("/api/desk")
     async def desk_questions(request: Request):
@@ -353,18 +351,13 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
 
     @app.post("/api/desk")
     async def desk_answer(request: Request):
-        data = await read_owner_answer(request)
+        data = await read_owner_answer(request, OwnerAnswer, "This demo works in English only.")
         if isinstance(data, JSONResponse):
             return data
         saved = desks.answer(data.desk, data.id, data.question, data.answer)
         if saved is None:
             return problem(404, "gone", "This question was erased. The demo keeps questions for 30 minutes.")
         return JSONResponse(asdict(saved), headers=NOT_STORED)
-
-    @app.get("/api/info")
-    async def info():
-        return {"live": answerer.available, "model": settings.model, "articles": len(articles),
-                "per_minute": settings.per_minute, "per_day": settings.per_day}
 
     @app.get("/api/results")
     async def results():
@@ -378,10 +371,6 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
                     measured["rows"] = rows
                 return measured
         return {"measured": False}
-
-    @app.api_route("/healthz", methods=["GET", "HEAD"])
-    async def healthz():
-        return {"ok": True}
 
     @app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
     async def index():
@@ -397,7 +386,6 @@ def create_app(settings: Settings | None = None, client=None) -> FastAPI:
         return article_page.substitute(title=html.escape(a.title), category=html.escape(a.category),
                                        body=render_html(a.body))
 
-    app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
     return app
 
 

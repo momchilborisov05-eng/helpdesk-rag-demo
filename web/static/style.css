@@ -317,6 +317,7 @@ footer p, footer li { max-width: 58ch; }
 .reading .category { color: var(--soft); }
 .reading h1 { font-size: clamp(46px, 9vw, 76px); margin: 6px 0 24px; }
 .reading h3 { font-size: 20px; margin: 32px 0 8px; }
+.reading h4 { font-size: 17px; margin: 24px 0 6px; }
 .reading p + p, .reading ul + p { margin-top: 12px; }
 .reading ul { list-style: disc; padding-left: 20px; }
 .reading li { margin: 4px 0; }

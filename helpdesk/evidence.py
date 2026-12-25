@@ -14,6 +14,7 @@ from .articles import split_sentences
 from .text import content_stems
 
 NOT_COVERED = "I couldn't find this in our patient pages."
+NOT_IN_PAGES = "I couldn't find this in our pages."  # the same sentence for a company
 
 _ONES = dict(zip("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen"
                  " seventeen eighteen nineteen".split(), range(1, 20), strict=True))
@@ -95,7 +96,7 @@ def _lists_left_empty(text: str, left_out: list[tuple[int, int]]) -> list[tuple[
 
 
 def says_not_covered(sentence: str) -> bool:
-    return NOT_COVERED.rstrip(".").lower() in sentence.lower()
+    return any(s.rstrip(".").lower() in sentence.lower() for s in (NOT_COVERED, NOT_IN_PAGES))
 
 
 def _needs_no_source(sentence: str, question: set[str]) -> bool:

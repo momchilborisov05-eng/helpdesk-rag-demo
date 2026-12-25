@@ -1,0 +1,29 @@
+# The settings of one company's chat. Copy this file to the client's folder as business.toml and change every line.
+# Passwords never go in this file: docs/client-setup.md says where they go.
+
+name = "Wheelhouse Cycles"
+about = "a bicycle shop and repair workshop"  # finishes the sentence "You are the chat of Wheelhouse Cycles, ..."
+
+# Folders, seen from this file.
+articles = "pages"  # the company's pages, one .md file per topic
+data = "data"       # the questions and the owner's answers; this folder must survive a restart
+
+# The websites that may show the chat. With and without "www" are two different addresses.
+sites = ["https://www.example.com", "https://example.com"]
+# Where the chat itself lives. The emails use it to link to the owner's page.
+address = "https://chat.example.com"
+
+# What visitors see.
+button = "Ask a question"
+intro = "AI answers from our help pages. Please check anything important with us."
+suggestions = ["What does a service cost?", "When are you open?"]
+colour = "#1d4e89"  # must be dark enough for white letters
+
+# Questions without an answer go here by email, at most one letter in ten minutes. Leave the section out to send none.
+[mail]
+host = "smtp.example.com"
+port = 587
+security = "starttls"  # or "tls" with port 465
+user = "chat@example.com"
+sender = "chat@example.com"
+to = "owner@example.com"

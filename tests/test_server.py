@@ -5,7 +5,7 @@ import re
 import httpx2
 import pytest
 
-from helpdesk import server
+from helpdesk import server, wire
 from helpdesk.answer import NOT_COVERED
 from helpdesk.config import Settings
 from helpdesk.server import HEADERS, create_app
@@ -114,7 +114,7 @@ def post(app, receive, ip="9.9.9.9"):
 
 
 def test_a_body_that_never_ends_is_given_up(monkeypatch):
-    monkeypatch.setattr(server, "BODY_SECONDS", 0.05)
+    monkeypatch.setattr(wire, "BODY_SECONDS", 0.05)
     app, client = make()
 
     async def stuck():

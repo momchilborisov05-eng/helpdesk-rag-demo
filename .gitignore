@@ -9,3 +9,4 @@ node_modules/
 *.log
 shots/
 eval/results/partial.json
+/client/

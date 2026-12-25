@@ -28,8 +28,9 @@ class Article:
     answered: str = ""  # the date the owner wrote it, for an answer that is not one of the pages
 
 
-def load_articles(directory: Path = CONTENT_DIR) -> list[Article]:
-    """All articles, in category order and then by title, so ids are the same on every start."""
+def load_articles(directory: Path = CONTENT_DIR, *, any_category: bool = False) -> list[Article]:
+    """All articles, in category order and then by title, so ids are the same on every start. The demo knows its
+    categories; the pages of a company may have any, and then the order is alphabetical."""
     out = []
     for path in sorted(directory.glob("*.md")):
         raw = path.read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -37,10 +38,11 @@ def load_articles(directory: Path = CONTENT_DIR) -> list[Article]:
         if not match:
             raise ValueError(f"{path.name}: front matter is missing")
         meta = dict(line.split(": ", 1) for line in match.group(1).splitlines())
-        if meta["category"] not in CATEGORY_ORDER:
+        if not any_category and meta["category"] not in CATEGORY_ORDER:
             raise ValueError(f"{path.name}: unknown category {meta['category']!r}")
         out.append(Article(path.stem, meta["title"].strip(), meta["category"], raw[match.end():].strip()))
-    return sorted(out, key=lambda a: (CATEGORY_ORDER.index(a.category), a.title))
+    order = sorted({a.category for a in out}) if any_category else CATEGORY_ORDER
+    return sorted(out, key=lambda a: (order.index(a.category), a.title))
 
 
 def split_sentences(text: str, start: int, end: int) -> list[tuple[int, int]]:
@@ -64,7 +66,7 @@ def _spans(body: str, start: int, end: int) -> str:
 
 
 def render_html(body: str) -> str:
-    """The small Markdown subset the articles use: ``##`` headings, ``-`` lists, paragraphs and bold text."""
+    """The small Markdown subset the articles use: ``##``, ``###``, ``-`` lists, paragraphs and bold text."""
     out: list[str] = []
     in_list = False
     pos = 0
@@ -80,6 +82,8 @@ def render_html(body: str) -> str:
         end = start + len(text)
         if text.startswith("## "):
             out.append(f"<h3>{_spans(body, start + 3, end)}</h3>")
+        elif text.startswith("### "):
+            out.append(f"<h4>{_spans(body, start + 4, end)}</h4>")
         elif is_item:
             if not in_list:
                 out.append("<ul>")

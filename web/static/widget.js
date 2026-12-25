@@ -1,5 +1,6 @@
 // The front desk chat. One script tag adds it to a page:  <script src=".../static/widget.js" defer></script>
 // Everything lives in a shadow root, so the page's styles and the chat's styles cannot disturb each other.
+// A company's chat pages carry a block of settings (see helpdesk/embed.py). Without it this is the chat of the demo.
 (() => {
   "use strict";
   if (window.helpdesk) return;
@@ -12,6 +13,21 @@
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const glide = () => (calm.matches ? "auto" : "smooth");
 
+  // The company whose chat this is, or null in the demo.
+  const settings = document.getElementById("helpdesk-settings");
+  const business = settings ? JSON.parse(settings.textContent) : null;
+
+  // The words of the demo. A company's chat replaces those that speak of the demo or of a dentist.
+  const words = {
+    name: "Ollander chat",
+    tagline: "Demo practice. AI answers from 24 patient pages.",
+    greeting: "What would you like to know before your visit?",
+    placeholder: "Ask about visits, prices or payment",
+    searching: "Searching the patient pages",
+    from: " from the practice",
+    answered: "Answered by the practice",
+    written: "Written by the practice",
+  };
   const NOT_A_QUESTION = {
     hello: "Hello. Ask me about visits, prices, payment or your first appointment.",
     language: "This demo only reads and writes English. Please ask your question in English.",
@@ -22,6 +38,23 @@
     busy: "Too many questions are being answered at this moment. Ask again in a minute, or look here:",
     no_key: "Written answers are switched off on this server. These pages are the closest match:",
   };
+  if (business) {
+    Object.assign(words, {
+      name: business.name,
+      tagline: business.intro,
+      greeting: "How can we help?",
+      placeholder: "Type your question",
+      searching: "Searching the help pages",
+      from: ` from ${business.name}`,
+      answered: `Answered by ${business.name}`,
+      written: `Written by ${business.name}`,
+    });
+    NOT_A_QUESTION.hello = "Hello. Ask me your question.";
+    NOT_A_QUESTION.language = "This chat only reads and writes English. Please ask your question in English.";
+    NOT_A_QUESTION.unclear = "I can’t tell what this is about. Please say a little more, and I’ll look it up.";
+    WHY_NO_ANSWER.daily_budget = "The chat has used up its budget for today, so no answer is written. "
+      + "These pages are the closest match:";
+  }
 
   // Text is always set as text, never as HTML, so nothing a visitor or the model writes can become markup.
   function el(tag, props = {}, ...children) {
@@ -58,12 +91,15 @@
   const host = el("div", { id: "helpdesk", hidden: true });
   const root = host.attachShadow({ mode: "open" });
   // Shown only once its styles are there, so a visitor never sees the bare form.
-  root.append(el("link", { rel: "stylesheet", href: url("static/widget.css"), onload: () => { host.hidden = false; } }));
+  root.append(el("link", { rel: "stylesheet", href: url("static/widget.css"), onload: () => {
+    host.hidden = false;
+    if (business) showFilled();
+  } }));
 
   const log = el("div", { className: "log", role: "log", tabIndex: 0, label: "Messages" });
   log.addEventListener("scroll", () => log.classList.toggle("scrolled", log.scrollTop > 4), { passive: true });
   const input = el("textarea", {
-    rows: 1, placeholder: "Ask about visits, prices or payment", enterKeyHint: "send", label: "Your question",
+    rows: 1, placeholder: words.placeholder, enterKeyHint: "send", label: "Your question",
   });
   const send = el("button", { type: "submit", className: "send", title: "Send", label: "Send" }, icon(SEND));
   const form = el("form", { className: "ask", onsubmit: submit }, input, send);
@@ -74,18 +110,27 @@
     el("b", {}, "Owner’s side"), el("span", {}, "Questions the pages did not answer"));
   const chat = el("section", { className: "chat" },
     el("header", {},
-      el("div", {}, el("h2", {}, "Ollander chat"), el("p", {}, "Demo practice. AI answers from 24 patient pages.")),
+      el("div", {}, el("h2", {}, words.name), el("p", {}, words.tagline)),
       fresh,
-      iconButton("Close the chat", CLOSE, close)),
-    ownerBar,
+      business && !business.embedded ? null : iconButton("Close the chat", CLOSE, close)),
+    business ? null : ownerBar,
     log,
     tooLong,
     form,
     el("p", { className: "small" }, "English only. Questions go to the Claude API, so leave out personal details."));
   const page = el("section", { className: "article", hidden: true });
-  const panel = el("div", { className: "panel", hidden: true, role: "dialog", label: "Ollander chat" }, page, chat);
+  const panel = el("div", { className: "panel", hidden: true, role: "dialog", label: words.name }, page, chat);
   const launcher = el("button", { type: "button", className: "launcher", label: "Open the chat", onclick: () => open() }, el("span", { className: "long" }, "Open the chat"), el("span", { className: "short" }, "Chat"));
-  root.append(panel, launcher);
+  root.append(panel);
+  // A company's chat fills its own page and is always open. The button on the company's website belongs to embed.js.
+  if (business) {
+    host.toggleAttribute("data-full", true);
+    panel.style.setProperty("--bar", business.colour);
+    panel.style.setProperty("--rose", business.colour);
+    panel.style.setProperty("--rose-dark", `color-mix(in srgb, ${business.colour} 80%, black)`);
+    panel.style.setProperty("--tint", `color-mix(in srgb, ${business.colour} 16%, white)`);
+    launcher.textContent = business.button;
+  } else root.append(launcher);
 
   let conversation = null;
   let messages = []; // [{ question, reply }], so that a reload keeps the chat. An email address is never in here.
@@ -127,6 +172,10 @@
   }
 
   function close() {
+    if (business) { // only the website around the frame can hide the chat. The message carries nothing private.
+      if (business.embedded) window.parent.postMessage({ helpdesk: "close" }, "*");
+      return;
+    }
     closeArticle();
     panel.hidden = true;
     launcher.hidden = false;
@@ -134,6 +183,20 @@
     cover();
     (opener && opener.isConnected ? opener : launcher).focus({ preventScroll: true });
     opener = null;
+  }
+
+  // The styles arrive after the chat has opened itself, and a hidden field cannot take the focus.
+  const land = () => (mouse.matches ? input : log).focus({ preventScroll: true }); // see open() about phones
+  function showFilled() {
+    log.scrollTop = log.scrollHeight;
+    if (business.embedded) window.parent.postMessage({ helpdesk: "ready" }, "*");
+    else land();
+  }
+  if (business && business.embedded) {
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent || !event.data || event.data.helpdesk !== "open") return;
+      land();
+    });
   }
 
   function restart() {
@@ -158,11 +221,15 @@
   // ---------------------------------------------------------------- messages
 
   function greet() {
-    bubble(el("p", {}, "What would you like to know before your visit?"));
+    const suggest = (question) => el("button", { type: "button", onclick: () => ask(question) }, question);
+    bubble(el("p", {}, words.greeting));
     log.append(el("div", { className: "suggest" },
-      ...["When are you open on Fridays?", "How late can I cancel without paying?"].map((question) =>
-        el("button", { type: "button", onclick: () => ask(question) }, question)),
-      el("button", { type: "button", className: "book", onclick: (event) => appointment(event.currentTarget) }, "Request an appointment")));
+      // The demo's questions are written out here because tests/test_eval.py reads them from this file.
+      ...(business ? business.suggestions.map(suggest)
+        : ["When are you open on Fridays?", "How late can I cancel without paying?"].map((question) => suggest(question))),
+      business ? null
+        : el("button", { type: "button", className: "book", onclick: (event) => appointment(event.currentTarget) },
+          "Request an appointment")));
   }
 
   function bubble(...content) {
@@ -211,7 +278,7 @@
     if (!wide.matches) closeArticle();
     const asked = el("p", { className: "asked" }, question);
     log.append(asked);
-    const stage = bubble(el("p", { className: "stage" }, "Searching the patient pages"));
+    const stage = bubble(el("p", { className: "stage" }, words.searching));
     stage.classList.add("working");
     toQuestion(asked);
     try {
@@ -219,7 +286,7 @@
         const count = (number, one) => number && `${number} ${one}${number === 1 ? "" : "s"}`;
         const found = [count(articles.length, "page"), count(answers, "answer")].filter(Boolean).join(" and ");
         stage.replaceChildren(
-          el("p", { className: "stage" }, `Reading ${found}${answers ? " from the practice" : ""}`),
+          el("p", { className: "stage" }, `Reading ${found}${answers ? words.from : ""}`),
           el("ul", {}, ...articles.map((article) => el("li", {}, article.title))));
         toQuestion(asked);
       });
@@ -231,7 +298,7 @@
       const first = show(question, reply);
       toQuestion(asked);
       if (first && wide.matches && !panel.hidden) openArticle(first.slug, first.ranges);
-      else if (wide.matches && !panel.hidden && reply.asked) openOwner();
+      else if (wide.matches && !panel.hidden && reply.asked && !business) openOwner();
       else if (wide.matches) closeArticle();
     } catch (problem) {
       stage.remove();
@@ -294,7 +361,12 @@
       return null;
     }
     if (reply.outcome === "refusal") {
-      bubble(...reply.parts.map((part) => el("p", {}, part.text)),
+      const said = reply.parts.map((part) => el("p", {}, part.text));
+      if (business) {
+        bubble(...said, reply.asked ? contactForm(reply) : null);
+        return null;
+      }
+      bubble(...said,
         el("p", {}, "The front desk can look at it. Leave your email and they get your question."),
         ticketForm(question, reply),
         ownerButton(reply));
@@ -306,15 +378,17 @@
     node.append(el("ol", { className: "sources" }, ...reply.sources.map((source) => {
       const button = articleButton(source.title, source.slug, used.get(source.n));
       button.prepend(el("b", {}, String(source.n)));
-      if (source.answered) button.lastChild.append(el("small", {}, `Answered by the practice, ${longDate(source.answered)}`));
+      if (source.answered) button.lastChild.append(el("small", {}, `${words.answered}, ${longDate(source.answered)}`));
       return el("li", {}, button);
     })));
-    if (reply.outcome === "partial") {
+    if (reply.outcome === "partial" && business) {
+      if (reply.asked) node.append(contactForm(reply));
+    } else if (reply.outcome === "partial") {
       node.append(el("p", {}, "The front desk can answer the rest. Leave your email with the question."), ticketForm(question, reply));
       const owner = ownerButton(reply);
       if (owner) node.append(owner);
     }
-    if (reply.sources.some((source) => source.slug === "book-an-appointment")) {
+    if (!business && reply.sources.some((source) => source.slug === "book-an-appointment")) {
       node.append(el("button", { type: "button", className: "book", onclick: (event) => appointment(event.currentTarget) }, "Request an appointment"));
     }
     const first = reply.sources[0];
@@ -361,6 +435,66 @@
       }
     }
     return blocks;
+  }
+
+  // ---------------------------------------------------------------- leaving an email address, in a company's chat
+
+  // The server has already kept the question. The address is what lets the company reply.
+  function contactForm(reply) {
+    const thanks = () => el("p", { role: "status", tabIndex: -1 },
+      `Thank you. ${business.name} has your question and your email.`);
+    if (reply.emailed) return thanks();
+    const email = el("input", {
+      type: "email", required: true, maxLength: 254, autocomplete: "email", placeholder: "you@example.com",
+      label: "Your email", oninput: () => email.removeAttribute("aria-invalid"),
+    });
+    const wrong = el("p", { className: "wrong", role: "alert" });
+    const button = el("button", { type: "submit" }, "Send");
+    const node = el("form", {
+      className: "ticket-form",
+      onsubmit: async (event) => {
+        event.preventDefault();
+        wrong.textContent = "";
+        button.disabled = true;
+        let response;
+        try {
+          response = await fetch(url("api/contact"), {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ receipt: reply.asked, email: email.value.trim() }),
+            signal: AbortSignal.timeout(30_000),
+          });
+        } catch {
+          wrong.textContent = "Your email was not sent. Check your connection and send it again.";
+          button.disabled = false;
+          return;
+        }
+        if (response.ok) {
+          reply.emailed = true; // so that a reload does not ask again. The address itself is not kept.
+          save();
+          const done = thanks();
+          node.replaceWith(done);
+          done.focus({ preventScroll: true });
+        } else if (response.status === 404) {
+          reply.asked = null;
+          save();
+          node.replaceWith(el("p", { role: "status" }, "That took too long, so please ask the question again."));
+        } else {
+          const refused = await response.json().catch(() => ({}));
+          wrong.textContent = refused.message || "Your email was not sent. Please send it again.";
+          button.disabled = false;
+          if (response.status === 400) {
+            email.setAttribute("aria-invalid", "true");
+            email.focus();
+          }
+        }
+      },
+    },
+    el("p", { className: "lead" }, `Leave your email and ${business.name} will reply to you.`),
+    el("div", {}, email, button),
+    wrong,
+    el("p", {}, "Your question is saved so that the team can answer it."));
+    return node;
   }
 
   // ---------------------------------------------------------------- handing a question to the front desk
@@ -486,10 +620,10 @@
     const title = el("h2", { tabIndex: -1 }, data.title);
     const scroll = el("div", { className: "scroll", tabIndex: 0, role: "region", label: "Page text" },
       title,
-      data.answered ? el("p", { className: "note" }, `Written by the practice on ${longDate(data.answered)}.`) : null,
+      data.answered ? el("p", { className: "note" }, `${words.written} on ${longDate(data.answered)}.`) : null,
       marked.length ? el("p", { className: "note" }, `The answer used the marked sentence${marked.length === 1 ? "" : "s"}.`) : null,
       body,
-      data.answered ? null : el("p", { className: "own" }, el("a", { href: url(`help/${slug}`), target: "_blank", rel: "noopener" }, "Open this page on its own")));
+      data.answered || business ? null : el("p", { className: "own" }, el("a", { href: url(`help/${slug}`), target: "_blank", rel: "noopener" }, "Open this page on its own")));
     fillPage(data.title, data.category, "Close the page", scroll);
     if (from) title.focus({ preventScroll: true });
     const target = sentences.find((span) => within(span, main));
@@ -658,5 +792,6 @@
 
   restore();
   document.body.append(host);
+  if (business) open();
   window.helpdesk = { open, close, ask, request: appointment, article: (slug, from) => openArticle(slug, [], from) };
 })();
